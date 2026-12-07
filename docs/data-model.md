@@ -80,3 +80,37 @@ From public information (Settings, Privacy, Export data; a link arrives by email
 - `users.json`: account info (ignored).
 - Not included in practice: model name per message and token usage. Stats from the export are therefore counts and times only: conversations, messages, active days, streaks, heatmap, longest conversation (by messages), projects count, tools used in chats (from `tool_use` block names), attachments count.
 - Conversation titles (`name`) are content and are never shown.
+
+## 5. Phase 2 additions
+
+### Several config folders and machines
+
+- Config folders scanned: `~/.claude`, `$CLAUDE_CONFIG_DIR`, and every `--dir <path>` (repeatable). Tools that run Claude Code for several accounts keep one config folder per account; each folder becomes its own source, labelled `<machine>/<folder name>`.
+- `--export file.json` writes a partial: per-session aggregates (hour buckets in UTC, engaged time, token usage and cost per model, tool, skill and command counts, effort and permission-mode counts, folder basename of the project), the stats caches, the user's commit hashes with author dates and a co-author flag, and the GitHub calendar. No message content and no full paths.
+- `--merge a.json b.json` combines partials: sessions by `sessionId` (the copy with more messages wins), commits by hash, caches by source. Everything else (days, streaks, heatmap, maxima) is recomputed after the merge, so a day active on two machines counts once and streaks span machines.
+- The Claude desktop app's folders (`%APPDATA%/Claude/local-agent-mode-sessions`, `claude-code-sessions`, `claude-code`, `claude-code-vm`) hold scheduled tasks, plugin manifests and binaries, not session transcripts: nothing to read there.
+
+### Where the new fields come from
+
+| Stat | Source |
+| --- | --- |
+| Effort level | `assistant.effort` (also `perTurnEffort`; the same value appears in `api-request.params.output_config.effort`). Values seen: `low`, `medium`, `high`, `max`. Counted once per API message. |
+| Permission mode | `permission-mode` records (`bypassPermissions`, `auto`, `acceptEdits`, `plan`, `default`) and `user.permissionMode`. Each session counts for its most frequent mode. |
+| `mode` records | Always `normal` in the sampled versions: not shown. |
+| Fast mode | `assistant.message.usage.speed` (`standard` or `fast`). |
+| US-only inference | `assistant.message.usage.inference_geo` (`global` or `us`). |
+| Web searches | `assistant.message.usage.server_tool_use.web_search_requests`. |
+| Best day, month, weekday | Messages per local day, merged across sources and the stats cache. |
+| Commits | `git log --all --no-merges` over repositories touched by sessions (working folder and git roots of edited files) plus common dev folders, filtered by the user's identities (`user.email` and `user.name`, global and per repository, plus other addresses used under the same name). Deduplicated by hash. "With Claude" means a `Co-authored-by` trailer naming Claude or Anthropic. |
+| GitHub calendar | `gh api graphql` `viewer.contributionsCollection.contributionCalendar` when `gh` is signed in; `--no-github` turns it off. |
+
+### Cost
+
+- Priced per API message (`cli/pricing.mjs`), so request-dependent tiers apply: fast mode prices, the Haiku 5.5 rate above 100k prompt tokens, 1.1x for US-only inference, $10 per 1,000 web searches, 5-minute vs 1-hour cache writes.
+- Stats-cache usage has no TTL split, so its cache writes are priced as 5-minute writes, and its all-time cost is spread over months by daily message counts.
+- Checked against `cost-state.totalCostUSD` session by session (sessions with at least $0.50 logged). The estimate runs a few percent low: Claude Code also makes background calls (titles, summaries, classifiers, mostly Haiku) that appear in `cost-state.modelUsage` but not as assistant records.
+- Shown as "at least" whenever history is pruned or has gaps.
+
+### Coverage
+
+`coverage.sources` lists, per source, the span covered by raw logs and by the stats cache; `coverage.gaps` lists runs of 3 days or more with no source at all; `cleanupTip` is set when a source does not keep logs for a year (`cleanupPeriodDays` below 365 or unset, Claude Code's default is 30 days).
