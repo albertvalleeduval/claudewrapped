@@ -2,7 +2,7 @@ import { Ember, raysFromStats } from '../components/Ember';
 import { Reveal } from '../components/Reveal';
 import type { Stats } from '../types';
 
-export function Intro({ stats, paused }: { stats: Stats; paused: boolean }) {
+export function Intro({ stats, paused, cta = 'tap to begin →' }: { stats: Stats; paused: boolean; cta?: string }) {
   const year = stats.year === 'all' ? 'All time' : stats.year;
   return (
     <>
@@ -40,7 +40,7 @@ export function Intro({ stats, paused }: { stats: Stats; paused: boolean }) {
           Counted on this machine from your local logs. Nothing was sent anywhere.
         </p>
         <p className="aside" style={{ margin: 0, color: 'var(--ochre)', whiteSpace: 'nowrap' }}>
-          tap to begin →
+          {cta}
         </p>
       </Reveal>
       {stats.demo && <DemoBadge />}
