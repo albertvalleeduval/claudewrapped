@@ -17,11 +17,16 @@
   --sans: 'Geist Variable', system-ui, sans-serif;
   --mono: 'Geist Mono Variable', ui-monospace, monospace;
 
-  /* The story frame: 9:16, as large as the viewport allows. */
-  --frame-h: min(100dvh, calc(100vw * 16 / 9));
-  --frame-w: calc(var(--frame-h) * 9 / 16);
-  /* 1 unit = 1% of frame width, so type scales with the frame. */
-  --u: calc(var(--frame-w) / 100);
+  /*
+   * The story card: 9:16, as large as the window allows, with a margin.
+   * 1 unit (--u) = 1% of the card width. Every screen is laid out for a card
+   * 177.78 units tall, so on a 9:16 card nothing can overflow, and type and
+   * drawings scale with the card height as much as with its width.
+   */
+  --card-gap: min(48px, 6dvh);
+  --fh: min(calc(100dvh - var(--card-gap)), calc((100vw - 24px) * 16 / 9));
+  --fw: calc(var(--fh) * 9 / 16);
+  --u: calc(var(--fw) / 100);
 }
 
 * {
@@ -57,8 +62,9 @@ button {
 
 .frame {
   position: relative;
-  width: var(--frame-w);
-  height: var(--frame-h);
+  width: var(--fw);
+  height: var(--fh);
+  border-radius: calc(var(--u) * 3);
   overflow: hidden;
   background: var(--soot);
   touch-action: manipulation;
@@ -67,23 +73,17 @@ button {
   -webkit-touch-callout: none;
 }
 
-/* Phones: the story fills the whole screen, whatever its ratio. */
-@media (max-width: 699px) {
+/*
+ * Phones held upright: the story fills the whole screen. A unit stays 1% of
+ * the width, unless the screen is shorter than 9:16, then the height decides,
+ * so the 177.78-unit layout still fits.
+ */
+@media (max-width: 699px) and (orientation: portrait) {
   .frame {
-    width: 100vw;
-    height: 100dvh;
-    --u: 1vw;
+    --fw: 100vw;
     --fh: 100dvh;
-  }
-}
-
-@media (min-width: 700px) {
-  .frame {
-    border-radius: calc(var(--u) * 3);
-    height: calc(var(--frame-h) - 48px);
-    width: calc((var(--frame-h) - 48px) * 9 / 16);
-    --u: calc((var(--frame-h) - 48px) * 9 / 16 / 100);
-    --fh: calc(var(--frame-h) - 48px);
+    --u: min(1vw, calc(100dvh / 177.78));
+    border-radius: 0;
   }
 }
 

@@ -338,7 +338,7 @@ export function Constellation({ items, size, style }: { items: { name: string; c
         const r = 3.5 + Math.sqrt(t.count / max) * 9;
         const [x, y] = pts[i];
         return (
-          <text key={t.name} x={x} y={y + r + 5.6} textAnchor="middle" fontSize="4.4" fill="var(--soot)" fontFamily="var(--sans)" fontWeight={500}>
+          <text key={t.name} x={x} y={y + r + 5.6} textAnchor="middle" fontSize="5.4" fill="var(--soot)" fontFamily="var(--sans)" fontWeight={500}>
             {t.name}
           </text>
         );

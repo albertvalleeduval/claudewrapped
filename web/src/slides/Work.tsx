@@ -1,5 +1,6 @@
 import { Num } from '../components/Charts';
 import { Butterfly, Constellation } from '../components/Illustrations';
+import { Filler } from '../components/Filler';
 import { Reveal } from '../components/Reveal';
 import { compact, fmt, prettyTool, shortDate } from '../data';
 import type { Stats } from '../types';
@@ -31,15 +32,16 @@ export function Work({ stats, paused }: { stats: Stats; paused: boolean }) {
         How you <em>work</em>
       </Reveal>
 
-      <Reveal delay={0.5} style={{ marginTop: 'calc(var(--u) * 6)' }}>
-        <Constellation items={top} size="calc(var(--u) * 84)" />
-      </Reveal>
+      {/* The constellation takes whatever height is left, up to the full width. */}
+      <Filler min="calc(var(--u) * 20)">
+        <Reveal delay={0.5} style={{ width: '92%', height: '92%' }}>
+          <Constellation items={top} size="100%" />
+        </Reveal>
+      </Filler>
 
-      <div style={{ flex: 1, minHeight: 'calc(var(--u) * 3)' }} />
-
-      <Reveal delay={1.4} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'calc(var(--u) * 2.4)' }}>
+      <Reveal delay={1.4} style={{ marginTop: 'calc(var(--u) * 3)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'calc(var(--u) * 2.4)' }}>
         {tiles.map((x) => (
-          <div key={x.label} style={{ background: 'color-mix(in srgb, var(--ivory) 55%, transparent)', borderRadius: 'calc(var(--u) * 3)', padding: 'calc(var(--u) * 3.4)' }}>
+          <div key={x.label} style={{ background: 'color-mix(in srgb, var(--ivory) 55%, transparent)', borderRadius: 'calc(var(--u) * 3)', padding: 'calc(var(--u) * 3) calc(var(--u) * 3.4)' }}>
             <div style={{ fontSize: 'calc(var(--u) * 7)', fontWeight: 500, lineHeight: 1, letterSpacing: '-0.02em' }}>{x.value}</div>
             <div style={{ fontSize: 'calc(var(--u) * 3.2)', marginTop: 'calc(var(--u) * 1.6)', lineHeight: 1.3 }}>{x.label}</div>
           </div>
