@@ -317,11 +317,20 @@ export async function collectDir(dir, source, onProgress) {
     s.times.sort((a, b) => a - b);
     const engaged = {};
     let engagedMs = 0;
+    // Longest unbroken stretch: active time between two idle gaps. A session
+    // left open for weeks (a bot, a resumed chat) adds up a lot of engaged time,
+    // but a sitting ends at the first break longer than IDLE_GAP_MS.
+    let stretch = { ms: 0, start: s.times[0] ?? null };
+    let cur = { ms: 0, start: s.times[0] ?? null };
     for (let i = 1; i < s.times.length; i++) {
       const gap = s.times[i] - s.times[i - 1];
       if (gap > 0 && gap <= IDLE_GAP_MS) {
         inc(engaged, hourKey(s.times[i]), gap);
         engagedMs += gap;
+        cur.ms += gap;
+        if (cur.ms > stretch.ms) stretch = { ...cur };
+      } else if (gap > IDLE_GAP_MS) {
+        cur = { ms: 0, start: s.times[i] };
       }
     }
     const roots = Object.entries(s.touched).sort((a, b) => b[1] - a[1]);
@@ -335,6 +344,8 @@ export async function collectDir(dir, source, onProgress) {
       start: s.times[0] ?? Math.min(...Object.keys(s.messages).map((k) => Date.parse(k + ':00:00Z'))),
       end: s.times[s.times.length - 1] ?? null,
       engagedMs,
+      longestStretchMs: stretch.ms,
+      longestStretchStart: stretch.start,
       mainEvents: s.times.length,
       turnMs: s.turnMs,
       project,

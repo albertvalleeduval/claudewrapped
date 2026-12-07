@@ -58,6 +58,36 @@ function streak(sortedDays) {
   return best;
 }
 
+/** An hour with this much active time cannot hold a break longer than IDLE_GAP_MS. */
+const BUSY_HOUR_MS = 50 * 60 * 1000;
+
+/**
+ * Longest unbroken stretch of activity in a session: {ms, start}.
+ * Exports made before longestStretchMs existed only have engaged time per
+ * hour; there a sitting is estimated, conservatively, as a run of consecutive
+ * hours with at least 50 active minutes each.
+ */
+export function longestSitting(s) {
+  if (typeof s.longestStretchMs === 'number') return s.longestStretchMs > 0 ? { ms: s.longestStretchMs, start: s.longestStretchStart ?? s.start } : null;
+  const hours = Object.entries(s.engaged || {})
+    .map(([k, ms]) => [Date.parse(k + ':00:00Z'), ms])
+    .sort((a, b) => a[0] - b[0]);
+  let best = null;
+  let run = null;
+  for (const [t, ms] of hours) {
+    if (ms < BUSY_HOUR_MS) {
+      run = null;
+      continue;
+    }
+    if (run && t - run.last === 36e5) {
+      run.ms += ms;
+      run.last = t;
+    } else run = { ms, start: t, last: t };
+    if (!best || run.ms > best.ms) best = { ms: run.ms, start: run.start };
+  }
+  return best;
+}
+
 /**
  * @param {any} partial
  * @param {{year: number|'all', now?: Date}} opts
@@ -126,7 +156,8 @@ export function finalize(partial, opts) {
       p.sessions++;
       p.prompts += s.prompts;
       projects.set(s.project, p);
-      if (!longest || s.engagedMs > longest.ms) longest = { ms: s.engagedMs, start: s.start, project: s.project };
+      const sitting = longestSitting(s);
+      if (sitting && inYear(new Date(sitting.start)) && (!longest || sitting.ms > longest.ms)) longest = { ...sitting, project: s.project };
       const modes = Object.entries(s.permissionModes || {}).sort((a, b) => b[1] - a[1]);
       if (modes[0]) inc(permSessions, modes[0][0]);
     }

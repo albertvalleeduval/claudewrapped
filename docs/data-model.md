@@ -65,7 +65,7 @@ Everything is computed locally. The parser keeps counts, durations and names (of
 | Models split | Logs: `message.model` per unique message; cache `modelUsage` when it does not overlap the logs. |
 | Tokens | Sum of input, output, cache read and cache write tokens. |
 | API-equivalent cost | Tokens times the price table in `cli/pricing.mjs` (cache writes at 1.25x or 2x input by TTL, cache reads at the model's rate). Checked against `cost-state.totalCostUSD` on overlapping sessions: within about 1 percent. |
-| Longest session | Session with the most engaged time. |
+| Longest session | Longest unbroken sitting: consecutive main-thread events no more than 10 min apart, summed, in any session (`longestStretchMs` per session in exports). Not wall-clock time, and not a session's total engaged time, since a session left open for weeks keeps adding up. Exports from before this field are estimated conservatively from runs of hours with at least 50 active minutes. |
 | Subagents spawned | Count of subagent log files (or `Agent`/`Task` tool calls). |
 | Busiest day in tool calls | Logs: tool calls per UTC hour bucket (`toolsByHour`, deduplicated by `tool_use.id`), summed per local day; the stats cache's `toolCallCount` on days only the cache covers. Exports carry `toolsByHour` per session, so it survives `--export` and `--merge`; sessions from older exports without it simply add nothing. |
 | Interruptions | User records starting with `[Request interrupted`. |
