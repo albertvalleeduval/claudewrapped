@@ -76,7 +76,8 @@ export function Clock({ stats }: { stats: Stats }) {
       </div>
 
       <div style={{ flex: 1 }} />
-      <Reveal delay={1.6}>
+      {/* Capped at the story's content width so wider export pages keep the dots small. */}
+      <Reveal delay={1.6} style={{ width: '100%', maxWidth: 'calc(var(--u) * 84)', alignSelf: 'center' }}>
         <div
           style={{ display: 'grid', gridTemplateColumns: 'repeat(24, 1fr)', gap: 'calc(var(--u) * 0.6)' }}
           role="img"
