@@ -87,7 +87,7 @@ export async function linkedinPdf(job: ExportJob) {
     if (i > 0) pdf.addPage([w, h], 'portrait');
     pdf.addImage(p.canvas.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, w, h, undefined, 'FAST');
   });
-  pdf.setProperties({ title: `Claude Wrapped ${yearTag(job.stats)}`, creator: 'claudewrapped (unofficial)' });
+  pdf.setProperties({ title: `Claude Wrapped ${yearTag(job.stats)}`, creator: 'claude-yearbook (unofficial)' });
   return pdf.output('blob');
 }
 

@@ -1,9 +1,9 @@
 # Claude Wrapped
 
-Your year with Claude Code, played back as a story. `claudewrapped` reads the logs Claude Code keeps on your machine, computes everything locally and opens a short, Wrapped-style story in your browser, with a card and carousels you can share.
+Your year with Claude Code, played back as a story. `claude-yearbook` reads the logs Claude Code keeps on your machine, computes everything locally and opens a short, Wrapped-style story in your browser, with a card and carousels you can share.
 
 ```sh
-npx claudewrapped
+npx claude-yearbook
 ```
 
 Unofficial project, not affiliated with or endorsed by Anthropic. Claude and the Claude logo are trademarks of Anthropic.
@@ -56,7 +56,7 @@ Press Ctrl+C to stop the local server when you are done.
 
 ### Several machines
 
-Run `npx claudewrapped --export laptop.json` on each machine, copy the files to one of them, then run `npx claudewrapped --merge laptop.json server.json`. Exports hold aggregates only (no message content, no full paths). Sessions are de-duplicated, and streaks, days and maxima are recomputed after the merge, so a day active on two machines counts once.
+Run `npx claude-yearbook --export laptop.json` on each machine, copy the files to one of them, then run `npx claude-yearbook --merge laptop.json server.json`. Exports hold aggregates only (no message content, no full paths). Sessions are de-duplicated, and streaks, days and maxima are recomputed after the merge, so a day active on two machines counts once.
 
 ### Keep a whole year: `cleanupPeriodDays`
 

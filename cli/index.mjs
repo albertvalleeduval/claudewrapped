@@ -17,10 +17,10 @@ import { assertPartial, emptyPartial, mergePartials } from './merge.mjs';
 
 const VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
-const HELP = `claudewrapped ${VERSION}: your year with Claude, computed locally.
+const HELP = `claude-yearbook ${VERSION}: your year with Claude, computed locally.
 Unofficial, not affiliated with or endorsed by Anthropic.
 
-Usage: npx claudewrapped [options]
+Usage: npx claude-yearbook [options]
 
 Sources
   --dir <path>          A Claude Code config folder (the one holding projects/).
@@ -224,7 +224,7 @@ async function main() {
       [
         '',
         'No Claude Code activity found.',
-        'claudewrapped reads the logs Claude Code keeps in ~/.claude/projects (or $CLAUDE_CONFIG_DIR).',
+        'claude-yearbook reads the logs Claude Code keeps in ~/.claude/projects (or $CLAUDE_CONFIG_DIR).',
         'Use Claude Code for a while, or point to another config folder with --dir <path>.',
       ].join('\n'),
     );

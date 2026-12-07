@@ -1,5 +1,5 @@
 {
-  "name": "claudewrapped",
+  "name": "claude-yearbook",
   "version": "1.0.0",
   "description": "An unofficial, Wrapped-style year in review for Claude Code. Reads your local logs, computes everything on your machine and plays it back as a story in your browser. Not affiliated with Anthropic.",
   "keywords": [
@@ -24,8 +24,8 @@
   },
   "type": "module",
   "bin": {
-    "claudewrapped": "cli/index.mjs",
-    "claude-wrapped": "cli/index.mjs"
+    "claude-yearbook": "cli/index.mjs",
+    "claudewrapped": "cli/index.mjs"
   },
   "files": [
     "cli/",
