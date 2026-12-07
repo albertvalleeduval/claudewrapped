@@ -1,37 +1,42 @@
 import { toPng } from 'html-to-image';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { LanguageBar, YearGrid } from '../components/Charts';
 import { Ember, raysFromStats } from '../components/Ember';
 import { Reveal } from '../components/Reveal';
-import { compact, fmt } from '../data';
+import { fmt, monthName, shortDate } from '../data';
 import type { Stats } from '../types';
 import { maskedName, topProjects } from './Projects';
 
 type Format = 'story' | 'square';
+const cu = (n: number) => `calc(var(--cu) * ${n})`;
+
+function Tile({ label, value, sub, tone = 'paper', span = 1 }: { label: string; value: ReactNode; sub?: ReactNode; tone?: 'paper' | 'clay' | 'kiln' | 'ochre'; span?: number }) {
+  const bg = { paper: 'var(--bisque)', clay: 'var(--clay)', kiln: 'var(--kiln)', ochre: 'var(--ochre)' }[tone];
+  const fg = tone === 'kiln' ? 'var(--ivory)' : 'var(--soot)';
+  return (
+    <div style={{ gridColumn: `span ${span}`, background: bg, color: fg, borderRadius: cu(3.2), padding: cu(3), display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: cu(13) }}>
+      <span style={{ fontSize: cu(3), opacity: 0.75 }}>{label}</span>
+      <div>
+        <div style={{ fontFamily: 'var(--serif)', fontWeight: 560, fontVariationSettings: "'opsz' 144, 'SOFT' 80", fontSize: cu(7.4), lineHeight: 0.95, letterSpacing: '-0.03em' }}>{value}</div>
+        {sub && <div style={{ fontSize: cu(3), marginTop: cu(1), opacity: 0.85 }}>{sub}</div>}
+      </div>
+    </div>
+  );
+}
 
 /**
- * The share card. Sized with --cu (1% of the card width) so the same markup
- * renders as a preview inside the story and at 1080 px for export.
+ * The share card, a bento of the year. Sized with --cu (1% of the card width)
+ * so the same markup renders as a preview and at 1080 px for export.
  */
 function ShareCard({ stats, hideNames, format, exporting = false }: { stats: Stats; hideNames: boolean; format: Format; exporting?: boolean }) {
   const t = stats.totals;
   const square = format === 'square';
-  const topModel = stats.models[0]?.label ?? 'n/a';
-  const topTool = stats.tools[0]?.name ?? 'n/a';
+  const year = stats.year === 'all' ? new Date(stats.generatedAt).getFullYear() : stats.year;
   const projects = topProjects(stats).slice(0, 3);
-  const year = stats.year === 'all' ? 'All time' : stats.year;
-  const rows: [string, string][] = [
-    ['Hours', fmt(t.hours)],
-    ['Sessions', fmt(t.sessions)],
-    ['Active days', fmt(t.activeDays)],
-    ['Longest streak', `${t.longestStreak.days} days`],
-    ['Tokens', compact(stats.tokens.total)],
-    ['Favourite model', topModel],
-    ['Favourite tool', topTool],
-  ];
-  const shownRows = square ? rows.slice(0, 4) : rows;
-  const cu = (n: number) => `calc(var(--cu) * ${n})`;
-
+  const values = Object.fromEntries(stats.daily.map((d) => [d.date, d.messages]));
+  const model = stats.favourite.model;
+  const effort = stats.favourite.effort[0];
   return (
     <div
       className="grain"
@@ -43,81 +48,80 @@ function ShareCard({ stats, hideNames, format, exporting = false }: { stats: Sta
         color: 'var(--soot)',
         borderRadius: exporting ? 0 : cu(4),
         overflow: 'hidden',
-        padding: square ? cu(7) : cu(8),
+        padding: square ? cu(6) : cu(6.5),
         display: 'flex',
         flexDirection: 'column',
         fontFamily: 'var(--sans)',
       }}
     >
-      <Ember
-        rays={raysFromStats(stats)}
-        size={square ? cu(56) : cu(58)}
-        color="var(--clay)"
-        core="var(--kiln)"
-        spin={false}
-        grow={false}
-        weight={6}
-        style={{ position: 'absolute', right: square ? cu(-10) : cu(-10), top: square ? cu(-10) : cu(-8) }}
-      />
-      <p style={{ position: 'relative', margin: 0, fontSize: cu(4), fontWeight: 500 }}>{year} with Claude</p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <span style={{ fontSize: cu(3.4), fontWeight: 500 }}>{stats.year === 'all' ? 'All time' : year} with Claude</span>
+        <Ember rays={raysFromStats(stats)} size={cu(9)} color="var(--clay)" core="var(--kiln)" spin={false} grow={false} weight={7} />
+      </div>
       <p
         style={{
-          position: 'relative',
-          margin: `${square ? cu(14) : cu(19)} 0 0`,
+          margin: `${square ? cu(3) : cu(4)} 0 0`,
           fontFamily: 'var(--serif)',
           fontVariationSettings: "'opsz' 144, 'SOFT' 100, 'WONK' 1",
           fontStyle: 'italic',
           fontWeight: 450,
-          fontSize: square ? cu(11) : cu(13.5),
+          fontSize: square ? cu(9.5) : cu(11.5),
           lineHeight: 0.95,
           letterSpacing: '-0.02em',
         }}
       >
         {stats.archetype.name}
       </p>
-      {!square && (
-        <p style={{ position: 'relative', margin: `${cu(3)} 0 0`, fontSize: cu(4.2), lineHeight: 1.35, maxWidth: '88%' }}>
-          {stats.archetype.blurb}
-        </p>
-      )}
+      {!square && <p style={{ margin: `${cu(2)} 0 0`, fontSize: cu(3.3), lineHeight: 1.35 }}>{stats.archetype.blurb}</p>}
 
-      <div style={{ marginTop: square ? cu(6) : cu(7) }}>
-        {shownRows.map(([k, v]) => (
-          <div
-            key={k}
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'baseline',
-              padding: `${square ? cu(1.8) : cu(1.9)} 0`,
-              borderTop: '1px solid color-mix(in srgb, var(--soot) 22%, transparent)',
-              fontSize: square ? cu(4) : cu(4.1),
-            }}
-          >
-            <span>{k}</span>
-            <span className="mono" style={{ fontWeight: 500 }}>
-              {v}
-            </span>
-          </div>
-        ))}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: cu(2), marginTop: square ? cu(3.5) : cu(4) }}>
+        <Tile label="Hours with Claude" value={fmt(t.hours)} tone="clay" sub={square ? undefined : `${fmt(t.activeDays)} active days`} />
+        <Tile label="Longest streak" value={fmt(t.longestStreak.days)} sub="days in a row" />
+        {stats.commits ? <Tile label="Commits" value={fmt(stats.commits.total)} sub={`${Math.round((stats.commits.coAuthoredWithClaude / stats.commits.total) * 100)}% with Claude`} /> : <Tile label="Sessions" value={fmt(t.sessions)} />}
+        <Tile label="Model" value={model?.label ?? '–'} tone="kiln" sub={effort ? `mostly ${effort.level} effort` : undefined} />
+        {!square && (
+          <>
+            <Tile label="Best month" value={t.bestMonth ? monthName(t.bestMonth.month) : '–'} tone="ochre" />
+            <Tile label="Best day" value={t.bestDay ? shortDate(t.bestDay.date) : '–'} sub={t.bestDay ? `${Math.round(t.bestDay.hours)} hours` : undefined} />
+          </>
+        )}
       </div>
 
+      <div style={{ marginTop: cu(2), background: 'var(--bisque)', borderRadius: cu(3.2), padding: cu(3) }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: cu(3), marginBottom: cu(1.6), opacity: 0.8 }}>
+          <span>Every day of {year}</span>
+          <span>{fmt(t.activeDays)} active</span>
+        </div>
+        <YearGrid
+          year={year}
+          values={values}
+          animate={false}
+          colors={['color-mix(in srgb, var(--clay) 35%, var(--bisque))', 'color-mix(in srgb, var(--clay) 65%, var(--bisque))', 'var(--clay)', 'var(--kiln)']}
+          empty="color-mix(in srgb, var(--soot) 7%, var(--bisque))"
+        />
+      </div>
+
+      {!square && stats.languages.length > 0 && (
+        <div style={{ marginTop: cu(2), background: 'var(--bisque)', borderRadius: cu(3.2), padding: cu(3) }}>
+          <div style={{ fontSize: cu(3), marginBottom: cu(1.6), opacity: 0.8 }}>Languages Claude wrote</div>
+          <LanguageBar languages={stats.languages} height={cu(2.4)} legendSize={cu(2.8)} max={3} delay={0} legendOther={false} />
+        </div>
+      )}
+
       {!square && projects.length > 0 && (
-        <div style={{ marginTop: cu(5) }}>
-          <p style={{ margin: 0, fontSize: cu(3.6), opacity: 0.65 }}>Top projects</p>
-          <ol style={{ listStyle: 'none', padding: 0, margin: `${cu(2)} 0 0`, display: 'grid', gap: cu(1.4) }}>
-            {projects.map((p, i) => (
-              <li key={p.name} style={{ display: 'flex', gap: cu(3), alignItems: 'baseline', fontSize: cu(4.6), fontWeight: 500 }}>
-                <span style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', color: 'var(--clay)', width: cu(4) }}>{i + 1}</span>
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{hideNames ? maskedName(i) : p.name}</span>
-              </li>
-            ))}
-          </ol>
+        <div style={{ marginTop: cu(2.6), padding: `0 ${cu(1)}`, fontSize: cu(3.2), display: 'flex', gap: cu(2), flexWrap: 'wrap' }}>
+          <span style={{ opacity: 0.65 }}>Top projects</span>
+          {projects.map((p, i) => (
+            <span key={p.name} style={{ fontWeight: 500 }}>
+              <span style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', color: 'var(--clay)', marginRight: cu(1) }}>{i + 1}</span>
+              {hideNames ? maskedName(i) : p.name}
+            </span>
+          ))}
         </div>
       )}
 
       <div style={{ flex: 1 }} />
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: cu(3), opacity: 0.6, marginTop: cu(4) }} className="mono">
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: cu(2.7), opacity: 0.6, marginTop: cu(2) }} className="mono">
         <span>claude-wrapped</span>
         <span>unofficial · made locally</span>
       </div>
@@ -150,13 +154,13 @@ export function Summary({ stats, hideNames, onToggleNames }: { stats: Stats; hid
 
   return (
     <>
-      <Reveal delay={0.1} style={{ marginTop: 'calc(var(--u) * 1)', display: 'flex', justifyContent: 'center' }}>
-        <div style={{ ['--cu' as string]: 'min(calc(var(--u) * 0.84), calc((var(--fh, 177.78vw) - var(--u) * 44) / 177.78))', boxShadow: '0 calc(var(--u) * 3) calc(var(--u) * 8) rgba(27,24,20,.25)', borderRadius: 'calc(var(--u) * 2.6)' }}>
+      <Reveal delay={0.1} style={{ display: 'flex', justifyContent: 'center' }}>
+        <div style={{ ['--cu' as string]: 'min(calc(var(--u) * 0.84), calc((var(--fh, 177.78vw) - var(--u) * 46) / 177.78))', boxShadow: '0 calc(var(--u) * 3) calc(var(--u) * 8) rgba(27,24,20,.22)', borderRadius: 'calc(var(--u) * 2.6)' }}>
           <ShareCard stats={stats} hideNames={hideNames} format="story" />
         </div>
       </Reveal>
       <div style={{ flex: 1 }} />
-      <Reveal delay={0.6} style={{ display: 'flex', gap: 'calc(var(--u) * 2.4)', justifyContent: 'center', flexWrap: 'wrap' }}>
+      <Reveal delay={0.6} style={{ display: 'flex', gap: 'calc(var(--u) * 1.6)', justifyContent: 'center', fontSize: 'calc(var(--u) * 0.92)' }}>
         <button type="button" className="pill interactive" onClick={() => save('story')} disabled={!!busy}>
           {busy === 'story' ? 'Saving…' : 'Save story'}
         </button>
@@ -164,7 +168,7 @@ export function Summary({ stats, hideNames, onToggleNames }: { stats: Stats; hid
           {busy === 'square' ? 'Saving…' : 'Save square'}
         </button>
         <button type="button" className={`pill interactive${hideNames ? '' : ' ghost'}`} onClick={onToggleNames} aria-pressed={hideNames}>
-          {hideNames ? 'Names hidden' : 'Hide names'}
+          {hideNames ? 'Show names' : 'Hide names'}
         </button>
       </Reveal>
 

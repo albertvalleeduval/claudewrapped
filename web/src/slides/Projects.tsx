@@ -1,87 +1,110 @@
 import { motion, useReducedMotion } from 'motion/react';
+import { LanguageBar, Num } from '../components/Charts';
+import { Sprig } from '../components/Illustrations';
 import { Reveal } from '../components/Reveal';
+import { WEEKDAYS, fmt, monthName } from '../data';
 import type { Stats } from '../types';
 
 const SLAB_COLORS = ['var(--clay)', 'var(--ochre)', 'var(--glaze)', 'var(--moss)', 'var(--kiln)'];
 export const maskedName = (i: number) => `Project ${String.fromCharCode(65 + i)}`;
 
-/** Projects worth listing: the home folder and unknown cwd are not projects. */
+/** Projects worth listing: the home folder and unknown folders are not projects. */
 export const topProjects = (stats: Stats) => stats.projects.filter((p) => p.name !== '~' && p.name !== 'Unknown').slice(0, 5);
 
 export function Projects({ stats, hideNames, onToggleNames }: { stats: Stats; hideNames: boolean; onToggleNames: () => void }) {
   const reduced = useReducedMotion();
   const list = topProjects(stats);
   const max = Math.max(1, ...list.map((p) => p.hours));
-  const allHours = stats.projects.reduce((a, p) => a + p.hours, 0);
-  const share = list[0] ? Math.round((list[0].hours / Math.max(0.1, allHours)) * 100) : 0;
+  const c = stats.commits;
+  const year = stats.year === 'all' ? new Date(stats.generatedAt).getFullYear() : stats.year;
+  const leaves = Array.from({ length: 12 }, (_, i) => c?.byMonth.find((m) => m.month === `${year}-${String(i + 1).padStart(2, '0')}`)?.commits ?? 0);
   return (
     <>
-      <Reveal as="p" className="kicker" delay={0.1} style={{ marginTop: 'calc(var(--u) * 6)' }}>
-        Where the hours went
-      </Reveal>
-      <Reveal as="h2" className="headline" delay={0.3} style={{ marginTop: 'calc(var(--u) * 3)' }}>
-        Your top <em>projects</em>
-      </Reveal>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 'calc(var(--u) * 6)' }}>
+        <div>
+          <Reveal as="p" className="kicker" delay={0.1}>
+            Where the hours went
+          </Reveal>
+          <Reveal as="h2" className="headline" delay={0.3} style={{ marginTop: 'calc(var(--u) * 3)' }}>
+            Your top <em>projects</em>
+          </Reveal>
+        </div>
+        <Reveal delay={0.5}>
+          <button type="button" className={`pill interactive${hideNames ? '' : ' ghost'}`} onClick={onToggleNames} aria-pressed={hideNames}>
+            {hideNames ? 'Show names' : 'Hide names'}
+          </button>
+        </Reveal>
+      </div>
 
-      <ol style={{ listStyle: 'none', margin: 'calc(var(--u) * 9) 0 0', padding: 0, display: 'grid', gap: 'calc(var(--u) * 4.4)' }}>
+      <ol style={{ listStyle: 'none', margin: 'calc(var(--u) * 4.5) 0 calc(var(--u) * 3.5)', padding: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-evenly', gap: 'calc(var(--u) * 1.6)', flex: 1, maxHeight: 'calc(var(--u) * 90)' }}>
         {list.map((p, i) => (
-          <Reveal as="li" key={p.name} delay={0.6 + (list.length - 1 - i) * 0.18} y={20}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'calc(var(--u) * 11) 1fr auto', alignItems: 'baseline', columnGap: 'calc(var(--u) * 2)' }}>
+          <Reveal as="li" key={p.name} delay={0.5 + (list.length - 1 - i) * 0.14} y={16}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'calc(var(--u) * 8) 1fr auto', alignItems: 'baseline', columnGap: 'calc(var(--u) * 2)' }}>
               <span
                 style={{
                   fontFamily: 'var(--serif)',
                   fontStyle: 'italic',
                   fontVariationSettings: "'opsz' 144, 'SOFT' 100, 'WONK' 1",
-                  fontSize: i === 0 ? 'calc(var(--u) * 13)' : 'calc(var(--u) * 9)',
+                  fontSize: i === 0 ? 'calc(var(--u) * 8.4)' : 'calc(var(--u) * 6.2)',
                   lineHeight: 0.8,
                   color: i === 0 ? 'var(--clay)' : 'inherit',
                 }}
               >
                 {i + 1}
               </span>
-              <span
-                style={{
-                  fontSize: i === 0 ? 'calc(var(--u) * 6.4)' : 'calc(var(--u) * 5)',
-                  fontWeight: i === 0 ? 600 : 500,
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                  letterSpacing: '-0.01em',
-                }}
-              >
+              <span style={{ fontSize: i === 0 ? 'calc(var(--u) * 5.2)' : 'calc(var(--u) * 4.2)', fontWeight: i === 0 ? 600 : 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {hideNames ? maskedName(i) : p.name}
               </span>
-              <span className="mono" style={{ fontSize: 'calc(var(--u) * 3.6)', opacity: 0.75 }}>
-                {Math.round(p.hours)} h
+              <span style={{ fontSize: 'calc(var(--u) * 3.4)', opacity: 0.75 }}>
+                <Num n={fmt(p.hours)} unit="h" />
               </span>
             </div>
             <motion.div
               style={{
-                height: i === 0 ? 'calc(var(--u) * 3.4)' : 'calc(var(--u) * 2.2)',
-                marginTop: 'calc(var(--u) * 1.6)',
-                marginLeft: 'calc(var(--u) * 13)',
+                height: i === 0 ? 'calc(var(--u) * 2.6)' : 'calc(var(--u) * 1.6)',
+                marginTop: 'calc(var(--u) * 1.2)',
+                marginLeft: 'calc(var(--u) * 10)',
                 borderRadius: 99,
                 background: SLAB_COLORS[i],
                 transformOrigin: 'left center',
-                width: `calc((100% - var(--u) * 13) * ${Math.max(0.04, p.hours / max)})`,
+                width: `calc((100% - var(--u) * 10) * ${Math.max(0.04, p.hours / max)})`,
               }}
               initial={reduced ? false : { scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ type: 'spring', stiffness: 90, damping: 20, delay: 0.9 + (list.length - 1 - i) * 0.18 }}
+              transition={{ type: 'spring', stiffness: 90, damping: 20, delay: 0.8 + (list.length - 1 - i) * 0.14 }}
             />
           </Reveal>
         ))}
       </ol>
 
-      <div style={{ flex: 1 }} />
-      <Reveal delay={2} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'calc(var(--u) * 3)' }}>
-        <p className="aside" style={{ margin: 0, maxWidth: '58%', fontSize: 'calc(var(--u) * 4.2)' }}>
-          {list[0] ? `${share}% of your project time went to the first one.` : 'No projects yet.'}
-        </p>
-        <button type="button" className={`pill interactive${hideNames ? '' : ' ghost'}`} onClick={onToggleNames} aria-pressed={hideNames}>
-          {hideNames ? 'Show names' : 'Hide names'}
-        </button>
-      </Reveal>
+      {c && (
+        <Reveal delay={1.5} style={{ position: 'relative', display: 'flex', gap: 'calc(var(--u) * 3)', alignItems: 'flex-end', borderTop: '1.5px solid color-mix(in srgb, var(--soot) 25%, transparent)', paddingTop: 'calc(var(--u) * 3)' }}>
+          <div style={{ flex: 1 }}>
+            <p className="kicker" style={{ fontSize: 'calc(var(--u) * 3.6)', opacity: 0.75 }}>
+              Your commits this year
+            </p>
+            <p style={{ margin: 'calc(var(--u) * 1) 0 0', fontFamily: 'var(--serif)', fontWeight: 600, fontSize: 'calc(var(--u) * 12.5)', lineHeight: 0.95, letterSpacing: '-0.03em' }}>{fmt(c.total)}</p>
+            <p className="body" style={{ fontSize: 'calc(var(--u) * 3.7)', marginTop: 'calc(var(--u) * 1.6)' }}>
+              Busiest in {monthName(c.bestMonth.month)}, mostly on {WEEKDAYS[c.bestWeekday]}s.{' '}
+              {c.coAuthoredWithClaude > 0 && (
+                <span className="aside" style={{ fontSize: '1.08em' }}>
+                  {Math.round((c.coAuthoredWithClaude / c.total) * 100)}% signed with Claude.
+                </span>
+              )}
+            </p>
+          </div>
+          <Sprig values={leaves} size="calc(var(--u) * 11)" style={{ marginRight: 'calc(var(--u) * 2)', marginBottom: 'calc(var(--u) * -2)' }} />
+        </Reveal>
+      )}
+
+      {stats.languages.length > 0 && (
+        <Reveal delay={1.9} style={{ marginTop: 'calc(var(--u) * 3.6)' }}>
+          <p className="kicker" style={{ fontSize: 'calc(var(--u) * 3.6)', opacity: 0.75, marginBottom: 'calc(var(--u) * 2)' }}>
+            What Claude wrote for you
+          </p>
+          <LanguageBar languages={stats.languages} delay={2.1} />
+        </Reveal>
+      )}
     </>
   );
 }
