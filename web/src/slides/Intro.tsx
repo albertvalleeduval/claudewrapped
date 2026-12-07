@@ -29,7 +29,7 @@ export function Intro({ stats, cta = 'tap to begin →' }: { stats: Stats; pause
         </Reveal>
       </div>
       <div style={{ flex: 1 }} />
-      <Reveal delay={1.1} style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: 'calc(var(--u) * 4)' }}>
+      <Reveal delay={0.55} style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: 'calc(var(--u) * 4)' }}>
         <p className="body" style={{ maxWidth: '68%', color: 'var(--bisque)' }}>
           Counted on this machine from your local logs. Nothing was sent anywhere.
         </p>
