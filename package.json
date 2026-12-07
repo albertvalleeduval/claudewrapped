@@ -20,7 +20,8 @@
     "build": "tsc -p web/tsconfig.json --noEmit && vite build --config web/vite.config.ts",
     "preview": "vite preview --config web/vite.config.ts",
     "parse": "node cli/index.mjs --json .local/stats.json --no-open",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "demo": "node scripts/make-demo.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.1",
