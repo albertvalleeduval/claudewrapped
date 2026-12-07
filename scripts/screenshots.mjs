@@ -131,12 +131,12 @@ for (const s of viewports) {
 if (args.includes('--exports')) {
   const page = await browser.newPage();
   for (const shown of [false, true]) {
-    for (const kind of ['story', 'feed', 'square']) {
+    for (const kind of ['stories', 'feed', 'story', 'square']) {
       const q = (n) => `${base}?${[`preview=${kind}`, `page=${n}`, local && 'data=local', shown && 'names=shown', projects && `projects=${projects}`].filter(Boolean).join('&')}`;
       await page.goto(q(1), { waitUntil: 'networkidle' });
       const count = Number(await page.locator('[data-check-root]').getAttribute('data-pages'));
       for (let n = 1; n <= count; n++) {
-        const size = kind === 'story' ? { width: 1080, height: 1920 } : kind === 'feed' ? { width: 1080, height: 1350 } : { width: 1080, height: 1080 };
+        const size = kind === 'stories' || kind === 'story' ? { width: 1080, height: 1920 } : kind === 'feed' ? { width: 1080, height: 1350 } : { width: 1080, height: 1080 };
         await page.setViewportSize(size);
         await page.goto(q(n), { waitUntil: 'networkidle' });
         await page.waitForTimeout(400);

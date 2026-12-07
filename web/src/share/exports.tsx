@@ -36,7 +36,8 @@ async function captureAll(job: ExportJob, pages: PageDef[]) {
   return out;
 }
 
-export type PageKind = 'feed' | 'story' | CardFormat;
+/** 'feed' and 'stories' are the multi-page exports; a card format is that card alone. */
+export type PageKind = 'feed' | 'stories' | CardFormat;
 export interface PageDef {
   id: string;
   node: React.ReactNode;
@@ -46,11 +47,11 @@ export interface PageDef {
 
 /**
  * The pages of each export, before drawing. feed: 4:5 pages (the intro as a
- * cover, every screen, then the share card); story: 9:16 images (every screen,
+ * cover, every screen, then the share card); stories: 9:16 images (every screen,
  * then the share card); a card format: that card alone.
  */
 export function pageList(stats: Stats, hideNames: boolean, kind: PageKind): PageDef[] {
-  if (kind === 'feed' || kind === 'story') {
+  if (kind === 'feed' || kind === 'stories') {
     const { w, h } = kind === 'feed' ? FEED : STORY;
     return [
       ...screens(stats, hideNames, kind === 'feed' ? 'swipe →' : 'tap for more →').map((s) => ({ id: s.id, node: <ExportSlide slide={s} w={w} h={h} />, w, h })),
@@ -62,7 +63,7 @@ export function pageList(stats: Stats, hideNames: boolean, kind: PageKind): Page
 }
 
 export const feedPages = (job: ExportJob) => captureAll(job, pageList(job.stats, job.hideNames, 'feed'));
-export const storyPages = (job: ExportJob) => captureAll(job, pageList(job.stats, job.hideNames, 'story'));
+export const storyPages = (job: ExportJob) => captureAll(job, pageList(job.stats, job.hideNames, 'stories'));
 
 export async function cardImage(job: ExportJob, format: CardFormat) {
   const [page] = await captureAll(job, pageList(job.stats, job.hideNames, format));
