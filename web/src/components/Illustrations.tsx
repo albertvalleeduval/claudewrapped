@@ -287,7 +287,8 @@ export function PaperStack({ ratio, kind, books = 1, size, style }: { ratio: num
 }
 
 /** Nodes joined by soft curves: tools as a little constellation, sized by use. */
-export function Constellation({ items, size, style }: { items: { name: string; count: number }[]; size: string; style?: React.CSSProperties }) {
+/** Labels sit on a halo of the ground colour so a passing curve never touches them. */
+export function Constellation({ items, size, halo = 'var(--glaze)', style }: { items: { name: string; count: number }[]; size: string; halo?: string; style?: React.CSSProperties }) {
   const reduced = useReducedMotion();
   const f = useId().replace(/:/g, '');
   const pts = [
@@ -338,7 +339,7 @@ export function Constellation({ items, size, style }: { items: { name: string; c
         const r = 3.5 + Math.sqrt(t.count / max) * 9;
         const [x, y] = pts[i];
         return (
-          <text key={t.name} x={x} y={y + r + 5.6} textAnchor="middle" fontSize="5.4" fill="var(--soot)" fontFamily="var(--sans)" fontWeight={500}>
+          <text key={t.name} x={x} y={y + r + 6} textAnchor="middle" fontSize="5.6" fill="var(--soot)" fontFamily="var(--sans)" fontWeight={500} stroke={halo} strokeWidth={2.4} strokeLinejoin="round" paintOrder="stroke">
             {t.name}
           </text>
         );
