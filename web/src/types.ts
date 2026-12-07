@@ -1,4 +1,4 @@
-// Shape of the aggregates produced by cli/claude-code.mjs (schemaVersion 1).
+// Shape of the stats produced by cli/finalize.mjs (schemaVersion 2).
 // Only counts, durations and names: never message content.
 
 export interface Ranked {
@@ -7,39 +7,40 @@ export interface Ranked {
 }
 
 export interface Stats {
-  schemaVersion: 1;
+  schemaVersion: 2;
   generatedAt: string;
   year: number | 'all';
   demo?: boolean;
-  sources: {
-    claudeCode: {
-      files: number;
-      subagentFiles: number;
-      lines: number;
-      badLines: number;
-      logsFrom: string | null;
-      logsTo: string | null;
-    };
-    statsCache: { found: boolean; lastComputedDate: string | null; daysAdded: number; tokensMerged: boolean };
+  coverage: {
+    from: string | null;
+    to: string | null;
+    sources: { label: string; kind: 'logs' | 'cache'; from: string; to: string; sessions?: number }[];
+    gaps: { from: string; to: string; days: number }[];
+    prunedHistory: boolean;
+    hoursEstimated: boolean;
+    cleanupTip: boolean;
   };
   totals: {
     hours: number;
-    hoursFromLogs: number;
+    hoursMeasured: number;
     claudeWorkingHours: number;
     sessions: number;
     messages: number;
     prompts: number;
-    assistantMessages: number;
     activeDays: number;
     longestStreak: { days: number; from: string | null; to: string | null };
-    topMonth: { month: string; messages: number } | null;
+    bestDay: { date: string; messages: number; hours: number } | null;
+    bestMonth: { month: string; messages: number } | null;
+    /** 0 = Monday. */
+    bestWeekday: number | null;
     subagents: number;
     interruptions: number;
     absolutelyRight: number;
     toolCalls: number;
   };
+  daily: { date: string; messages: number; hours: number }[];
   activity: {
-    byMonth: { month: string; messages: number }[];
+    byMonth: { month: string; messages: number; hours: number; costUSD: number }[];
     /** 7 rows (Monday first) x 24 hours, local time. */
     heatmap: number[][];
     byHour: number[];
@@ -49,13 +50,35 @@ export interface Stats {
     peakWeekday: number;
   };
   projects: { name: string; hours: number; sessions: number; prompts: number }[];
+  commits: {
+    total: number;
+    coAuthoredWithClaude: number;
+    repos: number;
+    byMonth: { month: string; commits: number }[];
+    bestMonth: { month: string; commits: number };
+    bestWeekday: number;
+    daily: Record<string, number>;
+  } | null;
+  github: { total: number; days: Record<string, number> } | null;
+  languages: { name: string; edits: number; share: number }[];
   tools: Ranked[];
   skills: Ranked[];
   slashCommands: Ranked[];
-  languages: { name: string; edits: number }[];
-  models: { id: string; label: string; messages: number; outputTokens: number; tokens: number; costUSD: number }[];
+  models: { id: string; label: string; messages: number; outputTokens: number; tokens: number; costUSD: number; share: number }[];
+  favourite: {
+    model: { id: string; label: string; share: number } | null;
+    effort: { level: string; count: number; share: number }[];
+    permissionModes: { mode: string; label: string; sessions: number; share: number }[];
+    fastSharePct: number;
+  };
   tokens: { input: number; output: number; cacheRead: number; cacheWrite: number; total: number };
-  cost: { estimatedUSD: number; loggedUSD: number; sessionsWithLoggedCost: number };
+  cost: {
+    totalUSD: number;
+    lowerBound: boolean;
+    bySource: { label: string; usd: number }[];
+    byMonth: { month: string; usd: number }[];
+    validation: { sessions: number; estimatedUSD: number; loggedUSD: number; errorPct: number | null; medianAbsErrorPct: number | null };
+  };
   lines: { added: number; removed: number; loggedAdded: number; loggedRemoved: number };
   longestSession: { hours: number; date: string; project: string } | null;
   archetype: { id: string; name: string; blurb: string };
