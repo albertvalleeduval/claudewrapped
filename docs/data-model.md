@@ -1,0 +1,82 @@
+# Data model
+
+Everything is computed locally. The parser keeps counts, durations and names (of tools, models, skills, slash commands, file extensions and, optionally, project folders). It never stores or displays message text. The only text it reads beyond structure is a case-insensitive search for one phrase in assistant replies, which is turned into a count.
+
+## 1. Claude Code sources
+
+| Source | Location |
+| --- | --- |
+| Session logs | `~/.claude/projects/<encoded-cwd>/<sessionId>.jsonl` |
+| Subagent logs | `~/.claude/projects/<encoded-cwd>/<sessionId>/subagents/agent-<id>.jsonl` |
+| Stats cache | `~/.claude/stats-cache.json` |
+
+`CLAUDE_CONFIG_DIR` overrides `~/.claude`. One JSON object per line. Records written by recent versions (2.1.x) were sampled; older versions write a subset of the same fields.
+
+### Record types that matter
+
+| `type` | Useful fields |
+| --- | --- |
+| `user` | `timestamp`, `sessionId`, `cwd`, `gitBranch`, `version`, `isSidechain`, `isMeta`, `toolUseResult` (present on tool results), `origin.kind` (`human`, `task-notification`, `coordinator`, `peer`; absent on older versions), `message.content` (string or blocks) |
+| `assistant` | `timestamp`, `sessionId`, `isSidechain`, `message.id`, `message.model`, `message.usage` (`input_tokens`, `output_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `cache_creation.ephemeral_5m_input_tokens`, `cache_creation.ephemeral_1h_input_tokens`, `output_tokens_details.thinking_tokens`), `message.content[]` (`text`, `thinking`, `tool_use` with `id`, `name`, `input`) |
+| `system` | `subtype`: `turn_duration` (`durationMs`, `messageCount`), `compact_boundary`, `local_command`, `away_summary`, `informational`, `scheduled_task_fire` |
+| `cost-state` | `totalCostUSD`, `totalDuration`, `totalAPIDuration`, `totalToolDuration`, `totalLinesAdded`, `totalLinesRemoved`, `startTime`, `modelUsage{model: {inputTokens, outputTokens, cacheReadInputTokens, cacheCreationInputTokens, costUSD, ...}}` |
+| `ai-title`, `custom-title`, `agent-name` | Session titles (content: never displayed) |
+| `tools-used` | `tools[]` per session |
+| `queue-operation` | `operation` (`enqueue`, `dequeue`, `remove`) |
+| Skipped | `api-request*`, `data-flow-*`, `file-history-*`, `attachment`, `mode`, `permission-mode`, `session-owner`, `atis-latch`, `last-prompt`, `frame-link`, `artifact-*`, `derived-from`, `continued-in`, `fork-context-ref` |
+
+### Stats cache
+
+`stats-cache.json` (`version` 5 observed): `dailyActivity[] {date, messageCount, sessionCount, toolCallCount}`, `dailyModelTokens[] {date, tokensByModel}`, `modelUsage{model: {inputTokens, outputTokens, cacheReadInputTokens, cacheCreationInputTokens}}` (all time), `totalSessions`, `totalMessages`, `longestSession {sessionId, duration, messageCount, timestamp}`, `firstSessionDate`, `hourCounts{hour: sessions}`, `lastComputedDate`.
+
+## 2. Quirks the parser handles
+
+1. **Raw logs are pruned.** Claude Code deletes session files older than `cleanupPeriodDays` (30 by default). A full year usually needs the stats cache.
+2. **The stats cache can be stale.** `lastComputedDate` may be weeks or months old, leaving a hole between the cache and the oldest log. The parser lets logs win on any day they cover, fills other days from the cache, and reports `sources.statsCache.lastComputedDate` so the story can say so.
+3. **One assistant message spans several lines.** Each content block is written as its own record with the same `message.id` and a repeated `usage`. Tokens are counted once per `message.id`; tool calls are deduplicated by `tool_use.id`.
+4. **Subagents live in nested files** (`<session>/subagents/agent-*.jsonl`, `isSidechain: true`). They count toward tokens, tools and the subagent tally, not toward human prompts or session time.
+5. **Most `user` records are not human.** Tool results (`toolUseResult`, `tool_result` blocks), meta records, task notifications, slash-command wrappers (`<command-name>`) and interruptions (`[Request interrupted by user`) are separated out.
+6. **`<synthetic>` model** entries are local placeholders, not API calls: ignored.
+7. **`cost-state` is cumulative and partial.** Written several times per session (keep the largest), and only by recent versions, so it covers a minority of sessions. Used as a cross-check for the price table, not as the headline.
+8. **Session wall-clock time is misleading.** Sessions stay open for hours or days. Hours are computed from gaps between consecutive events of a session, ignoring gaps over 10 minutes.
+9. **Many people start Claude from their home folder**, so `cwd` alone says little. When `cwd` is the home folder, the session is attributed to the git repository its file tools touched most.
+10. **Truncated last lines** can appear in a log that is still being written: invalid JSON lines are counted and skipped.
+11. **Unit mismatch.** The cache's `messageCount` counts every user and assistant record (tool results included), so the parser counts "messages" the same way in logs.
+12. **Times are local.** Heatmaps use the machine's time zone.
+
+## 3. Computable stats and their source
+
+| Stat | Source and rule |
+| --- | --- |
+| Hours with Claude | Logs: per session, sum of gaps between consecutive main-thread events that are 10 min or shorter. Cache-only days: their messages times the logs' time-per-message ratio (flagged as an estimate via `hoursFromLogs`). |
+| Claude working hours | Logs: sum of `system/turn_duration.durationMs`. |
+| Sessions | Logs: distinct `sessionId` with main-thread events, plus cache `sessionCount` for cache-only days. |
+| Messages | Logs: count of `user` and `assistant` records; cache: `messageCount`. |
+| Prompts | Logs: human `user` records (see quirk 5). |
+| Active days, longest streak | Union of log days and cache days with activity; consecutive local dates. |
+| Top month | Messages per month. |
+| Weekday x hour heatmap, peak hour, night-owl % | Logs: `user`/`assistant` timestamps in local time; night is 22:00 to 04:59. |
+| Top projects | Logs: session hours grouped by `basename(cwd)`, or by the most touched git root when `cwd` is home. Sensitive: the share card can hide names. |
+| Top tools | Logs: `tool_use.name`, deduplicated by `tool_use.id`. MCP tools appear as `mcp__server__tool`. |
+| Skills | Logs: `tool_use` named `Skill`, `input.skill`. |
+| Slash commands | Logs: `<command-name>/x</command-name>` in user records. |
+| Languages | Logs: extension of `input.file_path` on `Edit`, `MultiEdit`, `Write`, `NotebookEdit`, mapped to a language. |
+| Lines added and removed | Logs: line counts of `Write.content`, `Edit.new_string` / `old_string` (and `MultiEdit.edits`). Cross-check: `cost-state.totalLinesAdded/Removed`. |
+| Models split | Logs: `message.model` per unique message; cache `modelUsage` when it does not overlap the logs. |
+| Tokens | Sum of input, output, cache read and cache write tokens. |
+| API-equivalent cost | Tokens times the price table in `cli/pricing.mjs` (cache writes at 1.25x or 2x input by TTL, cache reads at the model's rate). Checked against `cost-state.totalCostUSD` on overlapping sessions: within about 1 percent. |
+| Longest session | Session with the most engaged time. |
+| Subagents spawned | Count of subagent log files (or `Agent`/`Task` tool calls). |
+| Interruptions | User records starting with `[Request interrupted`. |
+| "You're absolutely right" | Case-insensitive matches in assistant `text` blocks; only the count is kept. |
+| Archetype | Rules over the aggregates (night-owl share, subagent ratio, streak, share of web, write and read tools). |
+
+## 4. claude.ai data export
+
+From public information (Settings, Privacy, Export data; a link arrives by email; the zip is parsed in the browser, never uploaded). Structure varies over time, so the parser must be tolerant:
+
+- `conversations.json`: array of conversations `{uuid, name, created_at, updated_at, chat_messages[]}`, each message `{uuid, sender: "human" | "assistant", created_at, text, content[] (blocks: text, tool_use, tool_result, thinking), attachments[], files[]}`.
+- `projects.json`: `{uuid, name, created_at, docs[]}`.
+- `users.json`: account info (ignored).
+- Not included in practice: model name per message and token usage. Stats from the export are therefore counts and times only: conversations, messages, active days, streaks, heatmap, longest conversation (by messages), projects count, tools used in chats (from `tool_use` block names), attachments count.
+- Conversation titles (`name`) are content and are never shown.
