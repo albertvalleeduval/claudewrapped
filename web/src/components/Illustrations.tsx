@@ -411,3 +411,59 @@ export function Dial({ levels, size, style }: { levels: { level: string; share: 
     </svg>
   );
 }
+
+/**
+ * A thrown pot glazed in bands, one per language, band height from its share
+ * of edits (the biggest at the foot). Drawn in ink like the other pieces.
+ */
+export function Pot({ bands, size, style }: { bands: { key: string; share: number; color: string }[]; size: string; style?: React.CSSProperties }) {
+  const reduced = useReducedMotion();
+  const f = useId().replace(/:/g, '');
+  const clip = `${f}-clip`;
+  const body = 'M38 14 C 38 22, 34 26, 26 34 C 12 48, 10 72, 20 90 C 26 101, 36 106, 50 106 C 64 106, 74 101, 80 90 C 90 72, 88 48, 74 34 C 66 26, 62 22, 62 14 Z';
+  const top = 16;
+  const bottom = 106;
+  const total = bands.reduce((a, b) => a + b.share, 0) || 1;
+  let y = bottom;
+  const rects = bands.map((b) => {
+    const h = ((bottom - top) * b.share) / total;
+    y -= h;
+    return { ...b, y, h };
+  });
+  return (
+    <svg viewBox="0 0 100 120" style={{ width: size, height: `calc(${size} * 1.2)`, overflow: 'visible', ...style }} aria-hidden="true">
+      <defs>
+        <Wobble id={f} />
+        <clipPath id={clip}>
+          <path d={body} />
+        </clipPath>
+      </defs>
+      <g filter={`url(#${f})`}>
+        <ellipse cx="50" cy="110" rx="34" ry="4" fill="var(--soot)" opacity={0.18} />
+        <g clipPath={`url(#${clip})`}>
+          <rect x="0" y="0" width="100" height="120" fill="var(--bisque)" />
+          {rects.map((r, i) => (
+            <motion.rect
+              key={r.key}
+              x="0"
+              y={r.y}
+              width="100"
+              height={r.h + 0.4}
+              fill={r.color}
+              style={{ originX: '50px', originY: `${bottom}px`, transformBox: 'view-box' }}
+              initial={reduced ? false : { scaleY: 0 }}
+              animate={{ scaleY: 1 }}
+              transition={{ type: 'spring', stiffness: 70, damping: 16, delay: 0.6 + i * 0.12 }}
+            />
+          ))}
+          {rects.slice(0, -1).map((r) => (
+            <path key={`${r.key}-line`} d={`M0 ${r.y} C 30 ${r.y - 1.5}, 70 ${r.y + 1.5}, 100 ${r.y}`} stroke="var(--soot)" strokeWidth={0.8} fill="none" opacity={0.5} />
+          ))}
+        </g>
+        <path d={body} fill="none" stroke="var(--soot)" strokeWidth={1.8} strokeLinejoin="round" />
+        <ellipse cx="50" cy="14" rx="13" ry="3.4" fill="var(--soot)" stroke="var(--soot)" strokeWidth={1.4} />
+        <path d="M30 46 C 26 56, 26 66, 29 74" stroke="var(--ivory)" strokeWidth={2.2} strokeLinecap="round" fill="none" opacity={0.7} />
+      </g>
+    </svg>
+  );
+}

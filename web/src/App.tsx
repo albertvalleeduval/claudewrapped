@@ -3,6 +3,7 @@ import { Ember } from './components/Ember';
 import { dataSourceFromUrl, loadStats } from './data';
 import { Clock } from './slides/Clock';
 import { Drive, hasDriveData } from './slides/Drive';
+import { Languages, languageOfYear } from './slides/Languages';
 import { Model } from './slides/Model';
 import { Intro } from './slides/Intro';
 import { Projects, topProjects } from './slides/Projects';
@@ -63,6 +64,14 @@ export function App() {
         duration: 12000,
         label: `${top ? `Your top project took ${Math.round(top.hours)} hours. ` : ''}${stats.commits ? `${stats.commits.total} commits this year.` : ''}`,
         render: () => <Projects stats={stats} hideNames={hideStoryNames} onToggleNames={() => setHideStoryNames((h) => !h)} />,
+      },
+      stats.languages.length > 0 && {
+        id: 'languages',
+        bg: 'var(--glaze)',
+        fg: 'var(--soot)',
+        duration: 10000,
+        label: `The language Claude wrote most for you: ${languageOfYear(stats.languages)?.name}.`,
+        render: () => <Languages stats={stats} />,
       },
       {
         id: 'model',

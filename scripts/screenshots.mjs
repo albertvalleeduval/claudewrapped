@@ -15,7 +15,7 @@ const base = process.env.WRAPPED_URL || 'http://127.0.0.1:5173/';
 const outDir = path.resolve('.local/screenshots', outName, local ? 'local' : 'demo');
 fs.mkdirSync(outDir, { recursive: true });
 
-const slides = ['intro', 'time', 'clock', 'projects', 'model', 'drive', 'tokens', 'work', 'summary'];
+const slides = ['intro', 'time', 'clock', 'projects', 'languages', 'model', 'drive', 'tokens', 'work', 'summary'];
 // Phones fill the screen; desktop windows show the 9:16 card. 1920x880 is a
 // 1080p screen once the browser's own bars are taken off.
 const viewports = [

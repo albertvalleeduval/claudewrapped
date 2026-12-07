@@ -78,6 +78,7 @@ We borrow the register, not the drawings. All illustrations are drawn from scrat
 10. **Paper stack and landmark**: the year's tokens printed as paperbacks and stacked next to something of about the same height, at true relative height. The scale runs from a single paperback, a coffee mug, a person, a giraffe and a house, through a lighthouse, towers and mountains, up to airliners' cruising altitude, the edge of space and the International Space Station, and the drawing switches with it (`web/src/lib/paper.ts`, tested in `test/paper.test.mjs`).
 11. **Constellation**: the favourite tools as nodes joined by dotted curves, node size from use.
 12. **Dial**: a kiln knob drawn in ink, one band per thinking-effort level shaded by use, the needle on the share-weighted average. Used on the "how you drive Claude" screen, on a Moss ground.
+13. **Glazed pot**: a thrown pot in ink, glazed in horizontal bands, one per language, band height from its share of edits, the biggest at the foot. Used on the languages screen, on a Glaze ground.
 
 The ember stays the signature motif and now also carries data on the model screen: 18 rays shared out between models by their share of output, each model in its own glaze.
 
