@@ -1,31 +1,45 @@
 #!/usr/bin/env node
 // claude-wrapped: reads local Claude Code logs, computes aggregates, and plays
-// them back as a story in your browser. Nothing leaves your machine.
+// them back as a story in your browser. Nothing is uploaded anywhere.
 
 import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { collectClaudeCode, defaultClaudeDir } from './claude-code.mjs';
+import { collectDir, defaultDirs, dirLabel, readCleanupDays, readStatsCache } from './collect.mjs';
+import { finalize } from './finalize.mjs';
+import { githubCalendar } from './github.mjs';
+import { scanCommits } from './git.mjs';
+import { assertPartial, emptyPartial, mergePartials } from './merge.mjs';
 
 const HELP = `claude-wrapped: your year with Claude, computed locally.
 
 Usage: npx claude-wrapped [options]
 
-Options
+Sources
+  --dir <path>          A Claude Code config folder (the one holding projects/).
+                        Repeatable. Default: ~/.claude and $CLAUDE_CONFIG_DIR.
+  --label <name>        Name for this machine in exports (default: hostname)
+  --no-git              Do not count your git commits
+  --no-github           Do not fetch your GitHub contribution calendar with gh
+
+Several machines
+  --export <file>       Write this machine's aggregates (no content) and exit
+  --merge <file...>     Add aggregates exported on other machines
+  --no-local            With --merge: only use the given files
+
+Output
   --year <yyyy|all>     Year to summarise (default: current year)
-  --claude-dir <path>   Claude Code config folder (default: ~/.claude or $CLAUDE_CONFIG_DIR)
-  --json <file>         Write the aggregates to a JSON file
+  --json <file>         Write the final stats to a JSON file
   --no-open             Do not start the local server or open the browser
   --port <n>            Port for the local server (default: 4517)
-  --claude-ai <zip>     Also read a claude.ai data export (not implemented yet)
-  --roast               Ask your own \`claude -p\` for a short portrait (not implemented yet)
   -h, --help            Show this help
 `;
 
 function parseArgs(argv) {
-  const a = { year: new Date().getFullYear(), open: true, port: 4517 };
+  const a = { year: new Date().getFullYear(), open: true, port: 4517, dirs: [], merge: [], local: true, git: true, github: true };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const next = () => argv[++i];
@@ -33,18 +47,69 @@ function parseArgs(argv) {
     else if (k === '--year') {
       const v = next();
       a.year = v === 'all' ? 'all' : Number(v);
-    } else if (k === '--claude-dir') a.claudeDir = next();
+    } else if (k === '--dir' || k === '--claude-dir') a.dirs.push(next());
+    else if (k === '--label') a.label = next();
+    else if (k === '--export') a.export = next();
+    else if (k === '--merge') {
+      while (argv[i + 1] && !argv[i + 1].startsWith('--')) a.merge.push(argv[++i]);
+    } else if (k === '--no-local') a.local = false;
+    else if (k === '--no-git') a.git = false;
+    else if (k === '--no-github') a.github = false;
     else if (k === '--json') a.json = next();
     else if (k === '--no-open') a.open = false;
     else if (k === '--port') a.port = Number(next());
-    else if (k === '--claude-ai') a.claudeAi = next();
-    else if (k === '--roast') a.roast = true;
     else {
       console.error(`Unknown option: ${k}`);
       a.help = true;
     }
   }
   return a;
+}
+
+const log = (...m) => console.error(...m);
+
+async function collectLocal(args) {
+  const dirs = [...new Set([...defaultDirs(), ...args.dirs.map((d) => path.resolve(d))])];
+  const machine = (args.label || os.hostname() || 'machine').toLowerCase();
+  const partial = emptyPartial();
+  const usedLabels = new Set();
+  for (const dir of dirs) {
+    if (!fs.existsSync(path.join(dir, 'projects'))) {
+      log(`Skipping ${dir}: no projects/ folder.`);
+      continue;
+    }
+    let label = `${machine}/${dirLabel(dir)}`;
+    while (usedLabels.has(label)) label += '+';
+    usedLabels.add(label);
+    const progress = process.stderr.isTTY ? (d, t) => process.stderr.write(`\rReading ${label} ... ${d}/${t} files`) : undefined;
+    const started = Date.now();
+    const { sessions, stats } = await collectDir(dir, label, progress);
+    if (progress) process.stderr.write('\n');
+    log(`${label}: ${Object.keys(sessions).length} sessions from ${stats.files} files in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+    Object.assign(partial.sessions, sessions);
+    partial.sources.push({ label, ...stats, cleanupPeriodDays: readCleanupDays(dir) });
+    const cache = readStatsCache(dir, label);
+    if (cache) partial.caches.push(cache);
+  }
+
+  const year = args.year === 'all' ? new Date().getFullYear() : args.year;
+  const roots = new Set();
+  for (const s of Object.values(partial.sessions)) {
+    for (const r of s._repoRoots || []) roots.add(r);
+    delete s._repoRoots; // full paths never leave this process
+  }
+  if (args.git) {
+    const since = args.year === 'all' ? '2000-01-01' : `${year}-01-01`;
+    const g = scanCommits([...roots], { since, until: `${year}-12-31` });
+    partial.commits = g.commits;
+    partial.gitRepos = g.repos;
+    log(`git: ${Object.keys(g.commits).length} of your commits in ${g.repos} repositories`);
+  }
+  if (args.github) {
+    partial.github = githubCalendar(year);
+    if (partial.github) log(`GitHub: ${partial.github.total} contributions in ${year}`);
+  }
+  return partial;
 }
 
 const MIME = {
@@ -60,7 +125,7 @@ const MIME = {
 function serve(stats, port) {
   const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist/web');
   if (!fs.existsSync(path.join(webDir, 'index.html'))) {
-    console.error('The web app is not built. Run `npm run build` first.');
+    log('The web app is not built. Run `npm run build` first.');
     process.exit(1);
   }
   const server = http.createServer((req, res) => {
@@ -79,10 +144,10 @@ function serve(stats, port) {
     res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
-  // Bind to loopback only: the page is never reachable from the network.
+  // Loopback only: the page is never reachable from the network.
   server.listen(port, '127.0.0.1', () => {
     const link = `http://127.0.0.1:${port}/?data=api`;
-    console.log(`\nYour story is ready at ${link}\nPress Ctrl+C to stop.`);
+    log(`\nYour story is ready at ${link}\nPress Ctrl+C to stop.`);
     openBrowser(link);
   });
 }
@@ -97,34 +162,36 @@ function openBrowser(url) {
   }
 }
 
+function writeJson(file, data) {
+  fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(data));
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
     console.log(HELP);
     return;
   }
-  if (args.claudeAi) console.warn('Note: --claude-ai is not implemented yet, ignoring.');
-  if (args.roast) console.warn('Note: --roast is not implemented yet, ignoring.');
+  const parts = [];
+  if (args.local || !args.merge.length) parts.push(await collectLocal(args));
+  for (const f of args.merge) parts.push(assertPartial(JSON.parse(fs.readFileSync(f, 'utf8')), f));
+  const partial = parts.length === 1 ? parts[0] : mergePartials(parts);
 
-  const claudeDir = args.claudeDir || defaultClaudeDir();
-  process.stdout.write(`Reading Claude Code logs in ${claudeDir} ...`);
-  const started = Date.now();
-  const stats = await collectClaudeCode({
-    claudeDir,
-    year: args.year,
-    onProgress: !process.stdout.isTTY ? undefined : (d, t) => process.stdout.write(`\rReading Claude Code logs ... ${d}/${t} files`),
-  });
-  console.log(`\nDone in ${((Date.now() - started) / 1000).toFixed(1)} s.`);
-
+  if (args.export) {
+    writeJson(args.export, partial);
+    log(`Aggregates written to ${args.export} (${Object.keys(partial.sessions).length} sessions). No message content is included.`);
+    return;
+  }
+  const stats = finalize(partial, { year: args.year });
   if (args.json) {
-    fs.mkdirSync(path.dirname(path.resolve(args.json)), { recursive: true });
-    fs.writeFileSync(args.json, JSON.stringify(stats, null, 2));
-    console.log(`Aggregates written to ${args.json}`);
+    writeJson(args.json, stats);
+    log(`Stats written to ${args.json}`);
   }
   if (args.open) serve(stats, args.port);
 }
 
 main().catch((err) => {
-  console.error(err);
+  log(err?.message || err);
   process.exit(1);
 });
