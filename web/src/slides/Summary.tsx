@@ -56,7 +56,7 @@ function ShareCard({ stats, hideNames, format, exporting = false }: { stats: Sta
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span style={{ fontSize: cu(3.4), fontWeight: 500 }}>{stats.year === 'all' ? 'All time' : year} with Claude</span>
-        <Ember rays={raysFromStats(stats)} size={cu(9)} color="var(--clay)" core="var(--kiln)" spin={false} grow={false} weight={7} />
+        <Ember rays={raysFromStats(stats)} size={cu(9)} color="var(--clay)" spin={false} grow={false} weight={9} />
       </div>
       <p
         style={{

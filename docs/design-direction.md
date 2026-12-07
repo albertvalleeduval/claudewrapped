@@ -59,7 +59,7 @@ Each screen owns one ground colour (Soot, Clay, Ivory, Kiln, Ochre, Glaze, Bisqu
 
 ### Visual motifs (original)
 
-1. **The ember**: a generative asterisk with uneven, round-ended rays. Ray count and lengths come from the user's data (one ray per active month, length from that month's activity), so every ember is different. Never 8 even rays, never the Claude mark.
+1. **The ember**: a generative spark. Slim rays leave one shared centre as points and widen to round tips, with no disc or core in the middle: it must never read as a sun. Ray count and lengths come from the user's data (one ray per active month, length from that month's activity), so every ember is different. Never 8 even rays, never the Claude mark.
 2. **Kiln arcs**: oversized quarter and half circles bleeding off the frame edges, like the mouth of a kiln or a pot rim.
 3. **The sundial**: the 24-hour clock drawn as petals of uneven length, used for the time-of-day screen.
 4. **Strata**: ranked lists drawn as stacked clay slabs whose width is the value, the podium of the top-5 screen.
@@ -78,7 +78,7 @@ We borrow the register, not the drawings. All illustrations are drawn from scrat
 10. **Paper stack and landmark**: the year's tokens printed as paperbacks and stacked next to a mountain or tower outline at true relative height.
 11. **Constellation**: the favourite tools as nodes joined by dotted curves, node size from use.
 
-The ember stays the signature motif and now also carries data on the model screen: 24 rays shared out between models by their share of output, each model in its own glaze.
+The ember stays the signature motif and now also carries data on the model screen: 18 rays shared out between models by their share of output, each model in its own glaze.
 
 ### Copy voice
 

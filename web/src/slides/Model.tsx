@@ -5,7 +5,7 @@ import { Reveal } from '../components/Reveal';
 import type { Stats } from '../types';
 
 export const MODEL_COLORS = ['var(--clay)', 'var(--ochre)', 'var(--glaze)', 'var(--bisque)', 'var(--moss)'];
-const RAYS = 24;
+const RAYS = 18;
 
 /** Rays shared out between models by largest remainder, so the ember is the model split. */
 function modelRays(models: Stats['models']) {
@@ -69,7 +69,7 @@ export function Model({ stats, paused }: { stats: Stats; paused: boolean }) {
       </Reveal>
 
       <Filler align="flex-end" min="calc(var(--u) * 22)">
-        <Ember rays={rays} colors={colors} color="var(--clay)" core="var(--ivory)" size="80%" weight={4.2} paused={paused} seed={11} />
+        <Ember rays={rays} colors={colors} color="var(--clay)" size="80%" weight={5.6} paused={paused} seed={11} />
       </Filler>
 
       <Reveal delay={1.2} style={{ position: 'relative' }}>

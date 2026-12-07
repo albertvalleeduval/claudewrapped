@@ -22,9 +22,8 @@ export function Intro({ stats, paused }: { stats: Stats; paused: boolean }) {
         rays={raysFromStats(stats)}
         size="calc(var(--u) * 84)"
         color="var(--clay)"
-        core="var(--ochre)"
         paused={paused}
-        weight={5}
+        weight={7}
         style={{ position: 'absolute', right: 'calc(var(--u) * -14)', bottom: 'calc(var(--u) * 34)' }}
       />
       <div style={{ position: 'relative', marginTop: 'calc(var(--u) * 6)' }}>

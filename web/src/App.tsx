@@ -106,7 +106,7 @@ export function App() {
       slides={slides}
       brand={
         <>
-          <Ember rays={[1, 0.6, 0.9, 0.5, 0.8, 0.7, 1, 0.55]} size="calc(var(--u) * 5)" color="currentColor" spin={false} grow={false} weight={10} />
+          <Ember rays={[1, 0.6, 0.9, 0.5, 0.8, 0.7, 1, 0.55]} size="calc(var(--u) * 5)" color="currentColor" spin={false} grow={false} weight={12} />
           <span>Claude Wrapped</span>
         </>
       }

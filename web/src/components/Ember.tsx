@@ -23,35 +23,51 @@ interface Props {
   color: string;
   /** Optional colour per ray (falls back to `color`). */
   colors?: string[];
-  core?: string;
   seed?: number;
   spin?: boolean;
   paused?: boolean;
   grow?: boolean;
+  /** Width of a ray at its tip, in a 100-unit box. */
   weight?: number;
   className?: string;
   style?: React.CSSProperties;
 }
 
+/** A ray as a slim wedge: a point at the centre, widening to a round tip. */
+function rayPath(a: number, len: number, w: number) {
+  const c = 50;
+  const ux = Math.cos(a);
+  const uy = Math.sin(a);
+  const px = -uy;
+  const py = ux;
+  const tip = w / 2;
+  const base = w * 0.12;
+  const f = (n: number) => n.toFixed(2);
+  const tx = c + ux * (len - tip);
+  const ty = c + uy * (len - tip);
+  return [
+    `M${f(c + px * base)} ${f(c + py * base)}`,
+    `L${f(tx + px * tip)} ${f(ty + py * tip)}`,
+    `A${f(tip)} ${f(tip)} 0 0 0 ${f(tx - px * tip)} ${f(ty - py * tip)}`,
+    `L${f(c - px * base)} ${f(c - py * base)}`,
+    'Z',
+  ].join(' ');
+}
+
 /**
- * The ember: an uneven asterisk whose rays are drawn from data. Rays with no
- * activity stay as short stubs so the shape always reads as a whole.
+ * The ember: an uneven spark whose rays all leave one shared centre and whose
+ * lengths come from data. Rays with no activity stay as short stubs so the
+ * shape always reads as a whole. No disc in the middle: the rays meet there.
  */
-export function Ember({ rays, size, color, colors, core, seed = 7, spin = true, paused, grow = true, weight = 7.5, className, style }: Props) {
+export function Ember({ rays, size, color, colors, seed = 7, spin = true, paused, grow = true, weight = 7.5, className, style }: Props) {
   const reduced = useReducedMotion();
   const rand = rng(seed);
   const n = rays.length;
-  const lines = rays.map((v, i) => {
-    const a = (i / n) * Math.PI * 2 - Math.PI / 2 + (rand() - 0.5) * 0.22;
-    const inner = 6 + rand() * 3;
-    const len = 14 + Math.sqrt(v) * 32 + rand() * 3;
-    return {
-      x1: 50 + Math.cos(a) * inner,
-      y1: 50 + Math.sin(a) * inner,
-      x2: 50 + Math.cos(a) * len,
-      y2: 50 + Math.sin(a) * len,
-      w: weight * (0.75 + rand() * 0.5),
-    };
+  const shapes = rays.map((v, i) => {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2 + (rand() - 0.5) * 0.18;
+    const len = 16 + Math.sqrt(v) * 30 + rand() * 3;
+    const w = weight * (0.8 + rand() * 0.4);
+    return rayPath(a, len, w);
   });
   const animate = !reduced && grow;
   return (
@@ -63,22 +79,17 @@ export function Ember({ rays, size, color, colors, core, seed = 7, spin = true, 
       animate={!reduced && spin && !paused ? { rotate: 360 } : undefined}
       transition={{ rotate: { duration: 60, ease: 'linear', repeat: Infinity } }}
     >
-      {lines.map((l, i) => (
-        <motion.line
+      {shapes.map((d, i) => (
+        <motion.path
           key={i}
-          x1={l.x1}
-          y1={l.y1}
-          x2={l.x2}
-          y2={l.y2}
-          stroke={colors?.[i] ?? color}
-          strokeWidth={l.w}
-          strokeLinecap="round"
-          initial={animate ? { pathLength: 0, opacity: 0 } : false}
-          animate={{ pathLength: 1, opacity: 1 }}
+          d={d}
+          fill={colors?.[i] ?? color}
+          style={{ originX: '50px', originY: '50px', transformBox: 'view-box' }}
+          initial={animate ? { scale: 0, opacity: 0 } : false}
+          animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: 0.15 + i * 0.05, type: 'spring', stiffness: 120, damping: 18 }}
         />
       ))}
-      {core && <circle cx="50" cy="50" r="5.5" fill={core} />}
     </motion.svg>
   );
 }
