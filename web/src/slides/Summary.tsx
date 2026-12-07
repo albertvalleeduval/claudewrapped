@@ -11,14 +11,14 @@ import { maskedName, topProjects } from './Projects';
 type Format = 'story' | 'square';
 const cu = (n: number) => `calc(var(--cu) * ${n})`;
 
-function Tile({ label, value, sub, tone = 'paper', span = 1 }: { label: string; value: ReactNode; sub?: ReactNode; tone?: 'paper' | 'clay' | 'kiln' | 'ochre'; span?: number }) {
+function Tile({ label, value, sub, tone = 'paper', span = 1, small = false }: { label: string; value: ReactNode; sub?: ReactNode; tone?: 'paper' | 'clay' | 'kiln' | 'ochre'; span?: number; small?: boolean }) {
   const bg = { paper: 'var(--bisque)', clay: 'var(--clay)', kiln: 'var(--kiln)', ochre: 'var(--ochre)' }[tone];
   const fg = tone === 'kiln' ? 'var(--ivory)' : 'var(--soot)';
   return (
-    <div style={{ gridColumn: `span ${span}`, background: bg, color: fg, borderRadius: cu(3.2), padding: cu(3), display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: cu(13) }}>
+    <div style={{ gridColumn: `span ${span}`, background: bg, color: fg, borderRadius: cu(3.2), padding: small ? cu(2.4) : cu(3), display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: small ? 0 : cu(13), gap: small ? cu(1.2) : 0 }}>
       <span style={{ fontSize: cu(3), opacity: 0.75 }}>{label}</span>
       <div>
-        <div style={{ fontFamily: 'var(--serif)', fontWeight: 560, fontVariationSettings: "'opsz' 144, 'SOFT' 80", fontSize: cu(7.4), lineHeight: 0.95, letterSpacing: '-0.03em' }}>{value}</div>
+        <div style={{ fontFamily: 'var(--serif)', fontWeight: 560, fontVariationSettings: "'opsz' 144, 'SOFT' 80", fontSize: small ? cu(6.2) : cu(7.4), lineHeight: 0.95, letterSpacing: '-0.03em' }}>{value}</div>
         {sub && <div style={{ fontSize: cu(3), marginTop: cu(1), opacity: 0.85 }}>{sub}</div>}
       </div>
     </div>
@@ -56,7 +56,7 @@ function ShareCard({ stats, hideNames, format, exporting = false }: { stats: Sta
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span style={{ fontSize: cu(3.4), fontWeight: 500 }}>{stats.year === 'all' ? 'All time' : year} with Claude</span>
-        <Ember rays={raysFromStats(stats)} size={cu(9)} color="var(--clay)" spin={false} grow={false} weight={9} />
+        <Ember rays={raysFromStats(stats)} size={cu(9)} color="var(--clay)" spin={false} grow={false} weight={7} />
       </div>
       <p
         style={{
@@ -75,10 +75,10 @@ function ShareCard({ stats, hideNames, format, exporting = false }: { stats: Sta
       {!square && <p style={{ margin: `${cu(2)} 0 0`, fontSize: cu(3.3), lineHeight: 1.35 }}>{stats.archetype.blurb}</p>}
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: cu(2), marginTop: square ? cu(3.5) : cu(4) }}>
-        <Tile label="Hours with Claude" value={fmt(t.hours)} tone="clay" sub={square ? undefined : `${fmt(t.activeDays)} active days`} />
-        <Tile label="Longest streak" value={fmt(t.longestStreak.days)} sub="days in a row" />
-        {stats.commits ? <Tile label="Commits" value={fmt(stats.commits.total)} sub={`${Math.round((stats.commits.coAuthoredWithClaude / stats.commits.total) * 100)}% with Claude`} /> : <Tile label="Sessions" value={fmt(t.sessions)} />}
-        <Tile label="Model" value={model?.label ?? '–'} tone="kiln" sub={effort ? `mostly ${effort.level} effort` : undefined} />
+        <Tile small={square} label="Hours with Claude" value={fmt(t.hours)} tone="clay" sub={square ? undefined : `${fmt(t.activeDays)} active days`} />
+        <Tile small={square} label={square ? 'Longest streak, days' : 'Longest streak'} value={fmt(t.longestStreak.days)} sub={square ? undefined : 'days in a row'} />
+        {stats.commits ? <Tile small={square} label="Commits" value={fmt(stats.commits.total)} sub={square ? undefined : `${Math.round((stats.commits.coAuthoredWithClaude / stats.commits.total) * 100)}% with Claude`} /> : <Tile small={square} label="Sessions" value={fmt(t.sessions)} />}
+        <Tile small={square} label="Model" value={model?.label ?? '–'} tone="kiln" sub={effort && !square ? `mostly ${effort.level} effort` : undefined} />
         {!square && (
           <>
             <Tile label="Best month" value={t.bestMonth ? monthName(t.bestMonth.month) : '–'} tone="ochre" />
