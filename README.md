@@ -8,7 +8,7 @@ Not affiliated with or endorsed by Anthropic.
 
 - Everything is computed locally. The story is served on `127.0.0.1` only.
 - Only aggregates are kept: counts, durations, token totals, names of tools, models and skills, and project folder names. Message content is never stored, shown or exported.
-- Project names are hidden on the share card by default.
+- Project names are hidden in everything you share by default (the share card, PDF and images).
 - Two optional lookups use your own tools: `git log` on your local repositories (turn off with `--no-git`) and your GitHub contribution calendar through a signed-in `gh` CLI (turn off with `--no-github`).
 
 ## Usage
@@ -42,6 +42,21 @@ To keep a whole year for next time, add this to `~/.claude/settings.json` (and t
 
 400 rather than 365 leaves a margin, so last December is still on disk when you run it in early January.
 
+## Sharing
+
+The last screen has a Share button. Every file is drawn in your browser from the same screens, and nothing is uploaded:
+
+| Option | What you get |
+| --- | --- |
+| LinkedIn carousel | `claude-wrapped-2026.pdf`: a cover, one page per screen and the share card, 1080 x 1350 (4:5), for a document post. About 1.5 MB. |
+| Instagram story images | A zip of 1080 x 1920 PNGs, one per screen, ending on the share card. |
+| Instagram feed carousel | A zip of the same 4:5 pages as PNGs (Instagram takes up to 20 per post). |
+| Square and story cards | The share card as 1080 x 1080 and 1080 x 1920 PNGs, or copied to the clipboard. |
+| Share... | Hands the story card to the system share sheet, where the browser supports sharing files. |
+| Post on X | Opens X's compose window with a short text. Only the text goes to X; attach the card yourself. |
+
+Project names are hidden in every file unless you choose to show them.
+
 ## Development
 
 ```sh
@@ -52,6 +67,7 @@ npm run parse          # writes your own stats to .local/stats.json (git-ignored
 npm run build          # type-check and build the web app into dist/web
 npm test               # unit tests (Node 22.18 or later)
 npm run screenshots    # with the dev server running; add -- --local for your data
+npm run exports        # drives the share sheet and saves every export into .local/exports
 npm run demo           # regenerate the invented demo dataset
 ```
 
