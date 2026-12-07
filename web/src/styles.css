@@ -467,3 +467,8 @@ button {
   padding: 0;
   opacity: 1;
 }
+
+/* Dev export preview: pages scroll at their real size. */
+body:has([data-check-root]) {
+  overflow: auto;
+}

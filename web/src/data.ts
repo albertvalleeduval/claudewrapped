@@ -23,9 +23,27 @@ export async function loadStats(source: DataSource): Promise<Stats> {
   return devOverrides((await res.json()) as Stats);
 }
 
-/** Dev server only: `&tokens=2e6` previews the tokens screen for another token count. */
+/** A URL parameter, honoured on the dev server only. */
+export function devParam(name: string) {
+  return import.meta.env.DEV ? new URLSearchParams(window.location.search).get(name) : null;
+}
+
+/** Invented 40-character project names, to check that long names never break a layout. */
+const LONG_NAMES = [
+  'an-extremely-long-project-name-for-tests',
+  'another-very-long-repository-name-here-x',
+  'third-project-with-a-forty-char-name-yes',
+  'fourth-project-name-that-goes-on-and-on1',
+  'fifth-and-final-long-project-name-ok-bye',
+];
+
+/**
+ * Dev server only: `&tokens=2e6` previews the tokens screen for another token
+ * count, `&projects=long` gives every project a 40-character name.
+ */
 function devOverrides(stats: Stats): Stats {
   if (!import.meta.env.DEV) return stats;
+  if (devParam('projects') === 'long') stats.projects = stats.projects.map((p, i) => ({ ...p, name: LONG_NAMES[i % LONG_NAMES.length] + (i >= LONG_NAMES.length ? i : '') }));
   const tokens = Number(new URLSearchParams(window.location.search).get('tokens'));
   if (tokens > 0) {
     const k = tokens / (stats.tokens.total || 1);

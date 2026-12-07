@@ -26,7 +26,7 @@ function screens(stats: Stats, hideNames: boolean, introCta: string) {
   return buildSlides(stats, { hideProjectNames: hideNames, onToggleProjectNames: () => {}, introCta });
 }
 
-async function captureAll(job: ExportJob, pages: { id: string; node: React.ReactNode; w: number; h: number }[]) {
+async function captureAll(job: ExportJob, pages: PageDef[]) {
   const out: { id: string; canvas: HTMLCanvasElement }[] = [];
   for (const [i, p] of pages.entries()) {
     job.onProgress?.(i, pages.length);
@@ -36,27 +36,36 @@ async function captureAll(job: ExportJob, pages: { id: string; node: React.React
   return out;
 }
 
-/** 4:5 pages: the intro as a cover, every screen, then the share card. */
-export function feedPages(job: ExportJob) {
-  const { w, h } = FEED;
-  return captureAll(job, [
-    ...screens(job.stats, job.hideNames, 'swipe →').map((s) => ({ id: s.id, node: <ExportSlide slide={s} w={w} h={h} />, w, h })),
-    { id: 'card', node: <CardPage stats={job.stats} hideNames={job.hideNames} format="portrait" />, w, h },
-  ]);
+export type PageKind = 'feed' | 'story' | CardFormat;
+export interface PageDef {
+  id: string;
+  node: React.ReactNode;
+  w: number;
+  h: number;
 }
 
-/** 9:16 story images: every screen, then the share card. */
-export function storyPages(job: ExportJob) {
-  const { w, h } = STORY;
-  return captureAll(job, [
-    ...screens(job.stats, job.hideNames, 'tap for more →').map((s) => ({ id: s.id, node: <ExportSlide slide={s} w={w} h={h} />, w, h })),
-    { id: 'card', node: <CardPage stats={job.stats} hideNames={job.hideNames} format="story" />, w, h },
-  ]);
+/**
+ * The pages of each export, before drawing. feed: 4:5 pages (the intro as a
+ * cover, every screen, then the share card); story: 9:16 images (every screen,
+ * then the share card); a card format: that card alone.
+ */
+export function pageList(stats: Stats, hideNames: boolean, kind: PageKind): PageDef[] {
+  if (kind === 'feed' || kind === 'story') {
+    const { w, h } = kind === 'feed' ? FEED : STORY;
+    return [
+      ...screens(stats, hideNames, kind === 'feed' ? 'swipe →' : 'tap for more →').map((s) => ({ id: s.id, node: <ExportSlide slide={s} w={w} h={h} />, w, h })),
+      { id: 'card', node: <CardPage stats={stats} hideNames={hideNames} format={kind === 'feed' ? 'portrait' : 'story'} />, w, h },
+    ];
+  }
+  const { w, h } = CARD_SIZE[kind];
+  return [{ id: kind, node: <CardPage stats={stats} hideNames={hideNames} format={kind} />, w, h }];
 }
+
+export const feedPages = (job: ExportJob) => captureAll(job, pageList(job.stats, job.hideNames, 'feed'));
+export const storyPages = (job: ExportJob) => captureAll(job, pageList(job.stats, job.hideNames, 'story'));
 
 export async function cardImage(job: ExportJob, format: CardFormat) {
-  const { w, h } = CARD_SIZE[format];
-  const [page] = await captureAll(job, [{ id: format, node: <CardPage stats={job.stats} hideNames={job.hideNames} format={format} />, w, h }]);
+  const [page] = await captureAll(job, pageList(job.stats, job.hideNames, format));
   return pngBlob(page.canvas);
 }
 

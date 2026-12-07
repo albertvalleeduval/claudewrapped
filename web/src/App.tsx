@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { dataSourceFromUrl, loadStats } from './data';
+import { dataSourceFromUrl, devParam, loadStats } from './data';
 import { Brand, buildSlides } from './slides/registry';
 import { Summary } from './slides/Summary';
 import { Story, type SlideDef } from './story/Story';
@@ -10,7 +10,8 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   // Names show in the story (it is your screen) but are hidden in everything you share by default.
   const [hideStoryNames, setHideStoryNames] = useState(false);
-  const [hideCardNames, setHideCardNames] = useState(true);
+  // Dev server only: `&names=shown` starts with names shown, for screenshots.
+  const [hideCardNames, setHideCardNames] = useState(() => devParam('names') !== 'shown');
 
   useEffect(() => {
     loadStats(dataSourceFromUrl()).then(setStats, (e: unknown) => setError(String(e instanceof Error ? e.message : e)));

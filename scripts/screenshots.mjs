@@ -1,19 +1,30 @@
 // Captures every story screen at several viewports with Playwright into
-// .local/screenshots (git-ignored). Also checks
-// each screen for text that leaves the story card or collides with other text.
-// The share exports are covered by scripts/exports.mjs.
-// Usage: start `npm run dev`, then `npm run screenshots [-- --local] [-- --out v2]`.
-// --local captures your own data (?data=local).
+// .local/screenshots (git-ignored), and checks each one for text that leaves
+// the card, is clipped by a box it sits in, or collides with other text.
+// Usage: start `npm run dev`, then `npm run screenshots -- [options]`.
+//   --local              your own data (?data=local)
+//   --out v4             output folder name (default: latest)
+//   --only 390,1920      only these viewports
+//   --slides summary     only these screens (ids)
+//   --names shown        start with project names shown on the share card
+//   --projects long      give every project a 40-character name (stress test)
+//   --exports            also check every export page (9:16, 4:5, 1:1), names hidden and shown
+// The share sheet itself is driven by scripts/exports.mjs.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const args = process.argv.slice(2);
+const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
 const local = args.includes('--local');
-const outName = args.includes('--out') ? args[args.indexOf('--out') + 1] : 'latest';
-const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
+const outName = opt('--out') || 'latest';
+const only = opt('--only')?.split(',');
+const onlySlides = opt('--slides')?.split(',');
+const names = opt('--names');
+const projects = opt('--projects');
 const base = process.env.WRAPPED_URL || 'http://127.0.0.1:5173/';
-const outDir = path.resolve('.local/screenshots', outName, local ? 'local' : 'demo');
+const set = [local ? 'local' : 'demo', projects === 'long' && 'long-names', names === 'shown' && 'names-shown'].filter(Boolean).join('-');
+const outDir = path.resolve('.local/screenshots', outName, set);
 fs.mkdirSync(outDir, { recursive: true });
 
 const slides = ['intro', 'time', 'clock', 'projects', 'languages', 'model', 'drive', 'tokens', 'work', 'summary'];
@@ -26,31 +37,60 @@ const viewports = [
   { name: 'desktop-1920x880', viewport: { width: 1920, height: 880 }, deviceScaleFactor: 1 },
 ].filter((v) => !only || only.some((o) => v.name.includes(o)));
 
-/** Text that sticks out of the card, or text boxes that overlap each other. */
+/** Text that sticks out of the card or a clipping box, or text boxes that overlap each other. */
 function layoutProblems() {
-  const frame = document.querySelector('.frame').getBoundingClientRect();
-  const slide = [...document.querySelectorAll('.slide')].pop();
+  const checkRoot = document.querySelector('[data-check-root]');
+  const frame = (checkRoot || document.querySelector('.frame')).getBoundingClientRect();
+  const scope = checkRoot || [...document.querySelectorAll('.slide')].pop();
   const boxes = [];
-  const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
+  const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode;
     if (!node.textContent.trim()) continue;
     const el = node.parentElement;
-    if (el.closest('[aria-hidden="true"]:not(.slide)') && !el.closest('svg')) continue;
+    if (el.closest('[aria-hidden="true"]:not(.slide)') && !el.closest('svg') && !checkRoot) continue;
+    if (getComputedStyle(el).visibility === 'hidden' || el.closest('[style*="opacity: 0"]')) continue;
     // Collisions are judged on the nearest non-inline box (its line-height, not
     // the font's full content area, which big serif numbers overrun by design).
     let box = el;
-    while (box !== slide && getComputedStyle(box).display === 'inline') box = box.parentElement;
+    while (box !== scope && getComputedStyle(box).display === 'inline') box = box.parentElement;
     const range = document.createRange();
     range.selectNodeContents(node);
-    const ink = [...range.getClientRects()].filter((r) => r.width >= 1 && r.height >= 1);
+    let ink = [...range.getClientRects()].filter((r) => r.width >= 1 && r.height >= 1);
+    // Text cut short with an ellipsis only shows what fits in its box.
+    let cut = null;
+    for (let a = el; a && a !== scope; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      if (cs.textOverflow === 'ellipsis' && cs.overflow !== 'visible') {
+        cut = a.getBoundingClientRect();
+        break;
+      }
+    }
+    if (cut) ink = ink.map((r) => new DOMRect(Math.max(r.left, cut.left), r.top, Math.max(0, Math.min(r.right, cut.right) - Math.max(r.left, cut.left)), r.height)).filter((r) => r.width >= 1);
     if (!ink.length) continue;
-    boxes.push({ text: node.textContent.trim().slice(0, 40), r: box.getBoundingClientRect(), ink, el: box });
+    boxes.push({ text: node.textContent.trim().slice(0, 40), r: box.getBoundingClientRect(), ink, el: box, textEl: el });
   }
   const out = [];
   const tol = 1;
+  const outside = (r, c) => r.left < c.left - tol || r.right > c.right + tol || r.top < c.top - tol || r.bottom > c.bottom + tol;
   for (const b of boxes) {
-    for (const r of b.ink) if (r.left < frame.left - tol || r.right > frame.right + tol || r.top < frame.top - tol || r.bottom > frame.bottom + tol) out.push(`outside card: "${b.text}"`);
+    if (b.ink.some((r) => outside(r, frame))) {
+      out.push(`outside card: "${b.text}"`);
+      continue;
+    }
+    // Clipped by a box with hidden overflow (a card, a tile), unless it is an
+    // intended ellipsis.
+    for (let a = b.textEl.parentElement; a && a !== scope; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      if (cs.overflow === 'visible' || cs.textOverflow === 'ellipsis') continue;
+      const c = a.getBoundingClientRect();
+      // A glyph's full height overruns its line box a little: allow a quarter of it.
+      const cutOff = (r) => r.left < c.left - tol || r.right > c.right + tol || r.top < c.top - r.height / 4 || r.bottom > c.bottom + r.height / 4;
+      if (b.ink.some(cutOff)) {
+        out.push(`clipped: "${b.text}"`);
+        break;
+      }
+    }
   }
   for (let i = 0; i < boxes.length; i++) {
     for (let j = i + 1; j < boxes.length; j++) {
@@ -68,20 +108,46 @@ function layoutProblems() {
 
 // Falls back to an installed Chrome when Playwright's own browser is missing.
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
-const query = (i) => `${base}?slide=${i + 1}${local ? '&data=local' : ''}`;
+const params = (extra) => [extra, local && 'data=local', names && `names=${names}`, projects && `projects=${projects}`].filter(Boolean).join('&');
 let problems = 0;
+const report = (file, issues) => {
+  problems += issues.length;
+  console.log(file + (issues.length ? `\n  ! ${issues.join('\n  ! ')}` : ''));
+};
+
 for (const s of viewports) {
-  const page = await browser.newPage({ viewport: s.viewport, deviceScaleFactor: s.deviceScaleFactor, acceptDownloads: true });
+  const page = await browser.newPage({ viewport: s.viewport, deviceScaleFactor: s.deviceScaleFactor });
   for (let i = 0; i < slides.length; i++) {
-    await page.goto(query(i), { waitUntil: 'networkidle' });
+    if (onlySlides && !onlySlides.includes(slides[i])) continue;
+    await page.goto(`${base}?${params(`slide=${i + 1}`)}`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(4200);
     const file = path.join(outDir, `${s.name}-${i + 1}-${slides[i]}.png`);
     await page.screenshot({ path: file });
-    const issues = await page.evaluate(layoutProblems);
-    problems += issues.length;
-    console.log(file + (issues.length ? `\n  ! ${issues.join('\n  ! ')}` : ''));
+    report(file, await page.evaluate(layoutProblems));
   }
   await page.close();
 }
+
+if (args.includes('--exports')) {
+  const page = await browser.newPage();
+  for (const shown of [false, true]) {
+    for (const kind of ['story', 'feed', 'square']) {
+      const q = (n) => `${base}?${[`preview=${kind}`, `page=${n}`, local && 'data=local', shown && 'names=shown', projects && `projects=${projects}`].filter(Boolean).join('&')}`;
+      await page.goto(q(1), { waitUntil: 'networkidle' });
+      const count = Number(await page.locator('[data-check-root]').getAttribute('data-pages'));
+      for (let n = 1; n <= count; n++) {
+        const size = kind === 'story' ? { width: 1080, height: 1920 } : kind === 'feed' ? { width: 1080, height: 1350 } : { width: 1080, height: 1080 };
+        await page.setViewportSize(size);
+        await page.goto(q(n), { waitUntil: 'networkidle' });
+        await page.waitForTimeout(400);
+        const file = path.join(outDir, `export-${kind}-${shown ? 'names' : 'hidden'}-${n}.png`);
+        await page.screenshot({ path: file });
+        report(file, await page.evaluate(layoutProblems));
+      }
+    }
+  }
+  await page.close();
+}
+
 await browser.close();
 console.log(problems ? `${problems} layout problem(s) found.` : 'No layout problems found.');
