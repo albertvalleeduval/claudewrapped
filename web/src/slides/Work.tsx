@@ -1,7 +1,7 @@
 import { Num } from '../components/Charts';
 import { Butterfly, Constellation } from '../components/Illustrations';
 import { Reveal } from '../components/Reveal';
-import { compact, fmt, prettyTool } from '../data';
+import { compact, fmt, prettyTool, shortDate } from '../data';
 import type { Stats } from '../types';
 
 export function Work({ stats, paused }: { stats: Stats; paused: boolean }) {
@@ -10,9 +10,12 @@ export function Work({ stats, paused }: { stats: Stats; paused: boolean }) {
   const merged = new Map<string, number>();
   for (const x of tools) merged.set(x.name, (merged.get(x.name) || 0) + x.count);
   const top = [...merged.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+  const busiest = t.busiestToolDay;
   const tiles: { value: React.ReactNode; label: string }[] = [
     { value: <Num n={fmt(t.subagents)} />, label: 'subagents sent off on errands' },
-    { value: <Num n={fmt(t.interruptions)} />, label: t.interruptions === 1 ? 'time you stopped Claude mid-sentence' : 'times you stopped Claude mid-sentence' },
+    busiest
+      ? { value: <Num n={fmt(busiest.toolCalls)} />, label: `tool calls on ${shortDate(busiest.date)}, your busiest day` }
+      : { value: <Num n={fmt(stats.longestSession?.hours ?? 0)} unit="h" />, label: 'in your longest session' },
     { value: <Num n={fmt(t.absolutelyRight)} />, label: '“You’re absolutely right”' },
     { value: <Num n={`+${compact(stats.lines.added)}`} unit={`/ −${compact(stats.lines.removed)}`} />, label: 'lines written and removed' },
   ];
