@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.local/
+*.log
+.DS_Store
+.vite/
+# generated stats, exports and screenshots: never commit
+output/
+exports/
+stats*.json
+!web/src/demo/demo-stats.json
+*.png
+!docs/**/*.png
+claude-wrapped-*.zip
+conversations*.json
