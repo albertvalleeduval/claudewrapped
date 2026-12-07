@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useReducedMotion } from '../lib/still';
 import { Num } from '../components/Charts';
 import { Sprig } from '../components/Illustrations';
 import { Reveal } from '../components/Reveal';

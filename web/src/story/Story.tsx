@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useReducedMotion } from '../lib/still';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
 export interface SlideDef {

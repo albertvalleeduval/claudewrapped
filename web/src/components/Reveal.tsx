@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useReducedMotion, useStill } from '../lib/still';
 import type { ReactNode } from 'react';
 
 interface Props {
@@ -13,12 +14,13 @@ interface Props {
 /** One beat of a slide: rises into place on a spring. Crossfades under reduced motion. */
 export function Reveal({ children, delay = 0, y = 28, className, style, as = 'div' }: Props) {
   const reduced = useReducedMotion();
+  const still = useStill();
   const Tag = motion[as];
   return (
     <Tag
       className={className}
       style={style}
-      initial={reduced ? { opacity: 0 } : { opacity: 0, y }}
+      initial={still ? false : reduced ? { opacity: 0 } : { opacity: 0, y }}
       animate={{ opacity: 1, y: 0 }}
       transition={reduced ? { duration: 0.3, delay } : { type: 'spring', stiffness: 180, damping: 22, delay }}
     >

@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useReducedMotion } from '../lib/still';
 import { Reveal } from '../components/Reveal';
 import { WEEKDAYS, hourLabel } from '../data';
 import type { Stats } from '../types';

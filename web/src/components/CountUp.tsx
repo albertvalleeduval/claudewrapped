@@ -1,4 +1,5 @@
-import { animate, useReducedMotion } from 'motion/react';
+import { animate } from 'motion/react';
+import { useReducedMotion } from '../lib/still';
 import { useEffect, useRef } from 'react';
 
 interface Props {

@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useReducedMotion } from '../lib/still';
 import type { Stats } from '../types';
 
 /** Deterministic pseudo-random numbers so a given dataset always draws the same ember. */
