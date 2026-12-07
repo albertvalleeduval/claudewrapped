@@ -9,6 +9,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { collectDir, defaultDirs, dirLabel, readCleanupDays, readStatsCache } from './collect.mjs';
+import { coverageReport } from './coverage.mjs';
 import { finalize } from './finalize.mjs';
 import { githubCalendar } from './github.mjs';
 import { scanCommits } from './git.mjs';
@@ -184,6 +185,7 @@ async function main() {
     return;
   }
   const stats = finalize(partial, { year: args.year });
+  log(['', ...coverageReport(stats)].join('\n'));
   if (args.json) {
     writeJson(args.json, stats);
     log(`Stats written to ${args.json}`);

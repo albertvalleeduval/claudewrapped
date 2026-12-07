@@ -48,23 +48,8 @@ const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
 /** "2026-11-23" -> "Nov 23". */
 export const shortDate = (d: string) => `${SHORT_MONTHS[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8, 10))}`;
 
-/** "2026-09-22".."2026-09-28" -> "Sep 22 to 28"; across months "Sep 22 to Oct 3". */
-export function dateRange(from: string, to: string) {
-  if (from.slice(0, 7) === to.slice(0, 7)) return `${shortDate(from)} to ${Number(to.slice(8, 10))}`;
-  return `${shortDate(from)} to ${shortDate(to)}`;
-}
-
 /** "mcp__claude-in-chrome__javascript_tool" -> "javascript tool". */
 export function prettyTool(name: string) {
   if (name.startsWith('mcp__')) return (name.split('__')[2] || name).replace(/_/g, ' ');
   return name;
-}
-
-/** Plain-language coverage line for footnotes. */
-export function coverageLine(c: { from: string | null; to: string | null; gaps: { from: string; to: string }[]; hoursEstimated: boolean }) {
-  if (!c.from || !c.to) return 'No data yet.';
-  const parts = [`Data from ${shortDate(c.from)} to ${shortDate(c.to)}`];
-  if (c.gaps.length) parts.push(`missing ${c.gaps.map((g) => dateRange(g.from, g.to)).join(', ')}`);
-  if (c.hoursEstimated) parts.push('older hours estimated');
-  return parts.join(' · ') + '.';
 }

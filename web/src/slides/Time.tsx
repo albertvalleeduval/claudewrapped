@@ -2,15 +2,9 @@ import { YearGrid, Num } from '../components/Charts';
 import { CountUp } from '../components/CountUp';
 import { Filler } from '../components/Filler';
 import { Butterfly } from '../components/Illustrations';
-import { Reveal, Scribble } from '../components/Reveal';
-import { coverageLine, fmt, shortDate } from '../data';
+import { Reveal } from '../components/Reveal';
+import { fmt, shortDate } from '../data';
 import type { Stats } from '../types';
-
-function comparison(hours: number) {
-  const films = Math.round(hours / 2);
-  if (films >= 2) return `about ${fmt(films)} feature films, back to back`;
-  return 'a long film, with a sequel';
-}
 
 export function Time({ stats, paused }: { stats: Stats; paused: boolean }) {
   const t = stats.totals;
@@ -42,12 +36,6 @@ export function Time({ stats, paused }: { stats: Stats; paused: boolean }) {
       </div>
       <Reveal as="h2" className="headline" delay={0.7} style={{ marginTop: 'calc(var(--u) * 3)', position: 'relative' }}>
         hours <em>with Claude.</em>
-      </Reveal>
-      <Reveal delay={1.3} style={{ display: 'flex', alignItems: 'flex-end', gap: 'calc(var(--u) * 2)', marginTop: 'calc(var(--u) * 5)' }}>
-        <Scribble color="var(--soot)" delay={1.5} />
-        <p className="aside" style={{ margin: 0, maxWidth: '70%' }}>
-          {comparison(t.hours)}
-        </p>
       </Reveal>
 
       <Filler align="flex-end">
@@ -81,10 +69,6 @@ export function Time({ stats, paused }: { stats: Stats; paused: boolean }) {
           highlight={t.bestDay?.date}
           highlightColor="var(--ivory)"
         />
-        <p className="mono" style={{ margin: 'calc(var(--u) * 2.4) 0 0', fontSize: 'calc(var(--u) * 2.7)', lineHeight: 1.45, opacity: 0.75 }}>
-          {coverageLine(stats.coverage)}
-          {stats.coverage.cleanupTip && ' Claude Code deletes old logs: set cleanupPeriodDays to 365 to keep the whole year.'}
-        </p>
       </Reveal>
     </>
   );

@@ -30,7 +30,17 @@ Useful options:
 
 Several machines: run `npx claude-wrapped --export laptop.json` on each, copy the files to one machine, then `npx claude-wrapped --merge laptop.json server.json`.
 
-Tip: Claude Code deletes session logs after 30 days by default. Set `"cleanupPeriodDays": 365` in `~/.claude/settings.json` so next year's story is complete.
+### Coverage and the 30-day cleanup
+
+Claude Code deletes session logs after 30 days by default (`cleanupPeriodDays`). Older days then survive only as daily totals in its stats cache, so hours on those days are estimated and token and cost totals become lower bounds. The terminal prints what was found before the story opens: the span covered by each config folder, any missing days, and whether totals are lower bounds.
+
+To keep a whole year for next time, add this to `~/.claude/settings.json` (and to every other config folder you use):
+
+```json
+{ "cleanupPeriodDays": 400 }
+```
+
+400 rather than 365 leaves a margin, so last December is still on disk when you run it in early January.
 
 ## Development
 

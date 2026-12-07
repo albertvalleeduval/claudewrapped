@@ -113,4 +113,4 @@ From public information (Settings, Privacy, Export data; a link arrives by email
 
 ### Coverage
 
-`coverage.sources` lists, per source, the span covered by raw logs and by the stats cache; `coverage.gaps` lists runs of 3 days or more with no source at all; `cleanupTip` is set when a source does not keep logs for a year (`cleanupPeriodDays` below 365 or unset, Claude Code's default is 30 days).
+`coverage.sources` lists, per source, the span covered by raw logs and by the stats cache; `coverage.gaps` lists runs of 3 days or more with no source at all; `cleanupTip` is set when a source does not keep logs for a year (`cleanupPeriodDays` below 365 or unset, Claude Code's default is 30 days). The story itself does not show coverage: the CLI prints it in the terminal (`cli/coverage.mjs`), with the tip to set `cleanupPeriodDays` to 400.
