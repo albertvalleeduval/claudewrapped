@@ -1,8 +1,8 @@
-import { Ember, raysFromStats } from '../components/Ember';
+import { ClaudeMark } from '../components/ClaudeMark';
 import { Reveal } from '../components/Reveal';
 import type { Stats } from '../types';
 
-export function Intro({ stats, paused, cta = 'tap to begin →' }: { stats: Stats; paused: boolean; cta?: string }) {
+export function Intro({ stats, cta = 'tap to begin →' }: { stats: Stats; paused?: boolean; cta?: string }) {
   const year = stats.year === 'all' ? 'All time' : stats.year;
   return (
     <>
@@ -18,14 +18,8 @@ export function Intro({ stats, paused, cta = 'tap to begin →' }: { stats: Stat
           background: 'var(--kiln)',
         }}
       />
-      <Ember
-        rays={raysFromStats(stats)}
-        size="calc(var(--u) * 84)"
-        color="var(--clay)"
-        paused={paused}
-        weight={7}
-        style={{ position: 'absolute', right: 'calc(var(--u) * -14)', bottom: 'calc(var(--u) * 34)' }}
-      />
+      {/* The Claude mark, rising out of the kiln. It turns into place once. */}
+      <ClaudeMark entrance size="calc(var(--u) * 58)" color="var(--clay)" style={{ position: 'absolute', right: 'calc(var(--u) * -6)', bottom: 'calc(var(--u) * 42)' }} />
       <div style={{ position: 'relative', marginTop: 'calc(var(--u) * 6)' }}>
         <Reveal as="p" className="kicker" delay={0.1} style={{ color: 'var(--clay)' }}>
           Your {year}, unwrapped

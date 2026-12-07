@@ -2,7 +2,7 @@
 
 An unofficial year in review for Claude users. It reads your local Claude Code logs, computes aggregates on your machine and plays them back as a story in your browser, with a card you can save and share.
 
-Not affiliated with or endorsed by Anthropic.
+Unofficial project, not affiliated with or endorsed by Anthropic. Claude and the Claude logo are trademarks of Anthropic.
 
 ## Privacy
 

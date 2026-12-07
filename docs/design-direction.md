@@ -1,6 +1,6 @@
 # Design direction
 
-Claude Wrapped is an unofficial year in review for Claude users. It borrows the story format and the confidence of Spotify Wrapped, and dresses it in the warm, literary register people associate with Claude. It must read as its own thing: no Spotify logo, no Circular or Spotify Mix type, no copied layouts, and no Claude or Anthropic logo.
+Claude Wrapped is an unofficial year in review for Claude users. It borrows the story format and the confidence of Spotify Wrapped, and dresses it in the warm, literary register people associate with Claude. It must read as its own thing: no Spotify logo, no Circular or Spotify Mix type, no copied layouts, and no Anthropic logo. The Claude logo (Simple Icons path, `web/src/components/ClaudeMark.tsx`) only labels what the story is about: the small mark beside "Claude Wrapped", the share card header and the big mark on the intro. Every other spark is the data-driven ember.
 
 ## 1. What we took from the research
 
@@ -14,7 +14,7 @@ Claude Wrapped is an unofficial year in review for Claude users. It borrows the 
 ### Claude and Anthropic brand feel
 
 - Warm clay accent (commonly cited around `#D97757`), cream or ivory paper backgrounds, near-black warm ink, an editorial serif for display paired with a calm sans. Tone is literary, quiet, precise, slightly dry. Third-party breakdowns disagree on exact values, so we treat these as a mood, not a spec. ([Geist case study via Abduzeedo](https://abduzeedo.com/node/88673), [design.md summaries](https://www.webdesignhot.com/design.md/claude-ai/))
-- We do not use the Claude spark logo, Anthropic's wordmark, or its proprietary fonts (Tiempos, Copernicus, Styrene, Anthropic Sans/Serif).
+- We use the Claude spark logo only as a label (see the direction below), never Anthropic's wordmark or its proprietary fonts (Tiempos, Copernicus, Styrene, Anthropic Sans/Serif).
 
 ### Story UI practice
 

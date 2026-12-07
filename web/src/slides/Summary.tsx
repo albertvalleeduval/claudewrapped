@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { LanguageBar, YearGrid } from '../components/Charts';
-import { Ember, raysFromStats } from '../components/Ember';
+import { ClaudeMark } from '../components/ClaudeMark';
 import { Reveal } from '../components/Reveal';
 import { fmt, monthName, shortDate } from '../data';
 import type { Stats } from '../types';
@@ -60,7 +60,7 @@ export function ShareCard({ stats, hideNames, format, exporting = false }: { sta
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span style={{ fontSize: cu(3.4), fontWeight: 500 }}>{stats.year === 'all' ? 'All time' : year} with Claude</span>
-        <Ember rays={raysFromStats(stats)} size={cu(7)} color="var(--clay)" spin={false} grow={false} weight={7} />
+        <ClaudeMark size={cu(6.4)} />
       </div>
       <p
         style={{

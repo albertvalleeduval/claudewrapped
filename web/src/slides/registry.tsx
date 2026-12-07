@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Ember } from '../components/Ember';
+import { ClaudeMark } from '../components/ClaudeMark';
 import { hourLabel } from '../data';
 import type { SlideDef } from '../story/Story';
 import type { Stats } from '../types';
@@ -121,7 +121,7 @@ export function buildSlides(stats: Stats, o: SlideOptions): SlideDef[] {
 export function Brand() {
   return (
     <>
-      <Ember rays={[1, 0.6, 0.9, 0.5, 0.8, 0.7, 1, 0.55]} size="calc(var(--u) * 5)" color="currentColor" spin={false} grow={false} weight={12} />
+      <ClaudeMark size="calc(var(--u) * 4.6)" color="currentColor" />
       <span>Claude Wrapped</span>
     </>
   );
