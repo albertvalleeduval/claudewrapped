@@ -3,6 +3,7 @@
 // the card, is clipped by a box it sits in, or collides with other text.
 // Usage: start `npm run dev`, then `npm run screenshots -- [options]`.
 //   --local              your own data (?data=local)
+//   --data api           the data served by the CLI (with WRAPPED_URL set to its address)
 //   --out v4             output folder name (default: latest)
 //   --only 390,1920      only these viewports
 //   --slides summary     only these screens (ids)
@@ -17,17 +18,17 @@ import path from 'node:path';
 const args = process.argv.slice(2);
 const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
 const local = args.includes('--local');
+const dataParam = opt('--data') ? `data=${opt('--data')}` : local ? 'data=local' : null;
 const outName = opt('--out') || 'latest';
 const only = opt('--only')?.split(',');
 const onlySlides = opt('--slides')?.split(',');
 const names = opt('--names');
 const projects = opt('--projects');
 const base = process.env.WRAPPED_URL || 'http://127.0.0.1:5173/';
-const set = [local ? 'local' : 'demo', projects === 'long' && 'long-names', names === 'shown' && 'names-shown'].filter(Boolean).join('-');
+const set = [opt('--data') || (local ? 'local' : 'demo'), projects === 'long' && 'long-names', names === 'shown' && 'names-shown'].filter(Boolean).join('-');
 const outDir = path.resolve('.local/screenshots', outName, set);
 fs.mkdirSync(outDir, { recursive: true });
 
-const slides = ['intro', 'time', 'clock', 'projects', 'languages', 'model', 'drive', 'tokens', 'work', 'summary'];
 // Phones fill the screen; desktop windows show the 9:16 card. 1920x880 is a
 // 1080p screen once the browser's own bars are taken off.
 const viewports = [
@@ -108,7 +109,7 @@ function layoutProblems() {
 
 // Falls back to an installed Chrome when Playwright's own browser is missing.
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
-const params = (extra) => [extra, local && 'data=local', names && `names=${names}`, projects && `projects=${projects}`].filter(Boolean).join('&');
+const params = (extra) => [extra, dataParam, names && `names=${names}`, projects && `projects=${projects}`].filter(Boolean).join('&');
 let problems = 0;
 const report = (file, issues) => {
   problems += issues.length;
@@ -117,11 +118,15 @@ const report = (file, issues) => {
 
 for (const s of viewports) {
   const page = await browser.newPage({ viewport: s.viewport, deviceScaleFactor: s.deviceScaleFactor });
-  for (let i = 0; i < slides.length; i++) {
-    if (onlySlides && !onlySlides.includes(slides[i])) continue;
+  // Screens without data are skipped by the story, so count them on the page.
+  await page.goto(`${base}?${params('')}`, { waitUntil: 'networkidle' });
+  const count = await page.locator('.progress span').count();
+  for (let i = 0; i < count; i++) {
     await page.goto(`${base}?${params(`slide=${i + 1}`)}`, { waitUntil: 'networkidle' });
+    const id = await page.locator('.slide').last().getAttribute('data-slide-id');
+    if (onlySlides && !onlySlides.includes(id)) continue;
     await page.waitForTimeout(4200);
-    const file = path.join(outDir, `${s.name}-${i + 1}-${slides[i]}.png`);
+    const file = path.join(outDir, `${s.name}-${i + 1}-${id}.png`);
     await page.screenshot({ path: file });
     report(file, await page.evaluate(layoutProblems));
   }
@@ -132,7 +137,7 @@ if (args.includes('--exports')) {
   const page = await browser.newPage();
   for (const shown of [false, true]) {
     for (const kind of ['stories', 'feed', 'story', 'square']) {
-      const q = (n) => `${base}?${[`preview=${kind}`, `page=${n}`, local && 'data=local', shown && 'names=shown', projects && `projects=${projects}`].filter(Boolean).join('&')}`;
+      const q = (n) => `${base}?${[`preview=${kind}`, `page=${n}`, dataParam, shown && 'names=shown', projects && `projects=${projects}`].filter(Boolean).join('&')}`;
       await page.goto(q(1), { waitUntil: 'networkidle' });
       const count = Number(await page.locator('[data-check-root]').getAttribute('data-pages'));
       for (let n = 1; n <= count; n++) {

@@ -125,6 +125,7 @@ export function Story({ slides, brand }: { slides: SlideDef[]; brand: ReactNode 
             <motion.div
               key={l.key}
               className={`slide grain${s.dark ? ' on-dark' : ''}`}
+              data-slide-id={s.id}
               style={{ background: s.bg, color: s.fg, zIndex: i + 1 }}
               initial={
                 entering

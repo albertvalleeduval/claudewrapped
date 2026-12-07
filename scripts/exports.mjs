@@ -2,6 +2,7 @@
 // .local/exports (git-ignored), plus screenshots of the open sheet at every
 // viewport.
 // Usage: start `npm run dev`, then `npm run exports -- [--local] [--names shown] [--out name]`.
+// Against the CLI's own server: WRAPPED_URL=http://127.0.0.1:<port>/ npm run exports -- --data api
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,11 +10,12 @@ import path from 'node:path';
 const args = process.argv.slice(2);
 const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
 const local = args.includes('--local');
+const dataParam = opt('--data') ? `data=${opt('--data')}` : local ? 'data=local' : null;
 const names = opt('--names');
 const base = process.env.WRAPPED_URL || 'http://127.0.0.1:5173/';
-const outDir = path.resolve('.local/exports', opt('--out') || [local ? 'local' : 'demo', names === 'shown' && 'names'].filter(Boolean).join('-'));
+const outDir = path.resolve('.local/exports', opt('--out') || [opt('--data') || (local ? 'local' : 'demo'), names === 'shown' && 'names'].filter(Boolean).join('-'));
 fs.mkdirSync(outDir, { recursive: true });
-const q = (extra) => `${base}?${[extra, local && 'data=local', names && `names=${names}`].filter(Boolean).join('&')}`;
+const q = (extra) => `${base}?${[extra, dataParam, names && `names=${names}`].filter(Boolean).join('&')}`;
 
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, acceptDownloads: true });
