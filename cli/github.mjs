@@ -1,6 +1,6 @@
-// Optional: the GitHub contribution calendar of the signed-in `gh` user.
+// Opt-in (--github): the GitHub contribution calendar of the signed-in `gh` user.
 // Uses the user's own GitHub CLI session; skipped silently when gh is missing
-// or not signed in. Disable with --no-github.
+// or not signed in. Off unless --github is passed.
 
 import { execFileSync } from 'node:child_process';
 

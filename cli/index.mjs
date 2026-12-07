@@ -15,16 +15,21 @@ import { githubCalendar } from './github.mjs';
 import { scanCommits } from './git.mjs';
 import { assertPartial, emptyPartial, mergePartials } from './merge.mjs';
 
-const HELP = `claude-wrapped: your year with Claude, computed locally.
+const VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
-Usage: npx claude-wrapped [options]
+const HELP = `claudewrapped ${VERSION}: your year with Claude, computed locally.
+Unofficial, not affiliated with or endorsed by Anthropic.
+
+Usage: npx claudewrapped [options]
 
 Sources
   --dir <path>          A Claude Code config folder (the one holding projects/).
                         Repeatable. Default: ~/.claude and $CLAUDE_CONFIG_DIR.
   --label <name>        Name for this machine in exports (default: hostname)
-  --no-git              Do not count your git commits
-  --no-github           Do not fetch your GitHub contribution calendar with gh
+  --no-git              Do not count your git commits (read with your local git)
+  --github              Also fetch your GitHub contribution calendar through a
+                        signed-in gh CLI. Off by default: the only option that
+                        contacts a server, and only GitHub's, with your own login.
 
 Several machines
   --export <file>       Write this machine's aggregates (no content) and exit
@@ -34,17 +39,20 @@ Several machines
 Output
   --year <yyyy|all>     Year to summarise (default: current year)
   --json <file>         Write the final stats to a JSON file
-  --no-open             Do not start the local server or open the browser
-  --port <n>            Port for the local server (default: 4517)
+  --no-open             Do not open the browser: print the link only (with --json,
+                        just write the file and exit)
+  --port <n>            Port for the local server (default: 4517, or the next free one)
+  -v, --version         Print the version
   -h, --help            Show this help
 `;
 
 function parseArgs(argv) {
-  const a = { year: new Date().getFullYear(), open: true, port: 4517, dirs: [], merge: [], local: true, git: true, github: true };
+  const a = { year: new Date().getFullYear(), open: true, port: 4517, dirs: [], merge: [], local: true, git: true, github: false };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const next = () => argv[++i];
     if (k === '-h' || k === '--help') a.help = true;
+    else if (k === '-v' || k === '--version') a.version = true;
     else if (k === '--year') {
       const v = next();
       a.year = v === 'all' ? 'all' : Number(v);
@@ -55,6 +63,7 @@ function parseArgs(argv) {
       while (argv[i + 1] && !argv[i + 1].startsWith('--')) a.merge.push(argv[++i]);
     } else if (k === '--no-local') a.local = false;
     else if (k === '--no-git') a.git = false;
+    else if (k === '--github') a.github = true;
     else if (k === '--no-github') a.github = false;
     else if (k === '--json') a.json = next();
     else if (k === '--no-open') a.open = false;
@@ -123,7 +132,7 @@ const MIME = {
   '.png': 'image/png',
 };
 
-function serve(stats, port) {
+function serve(stats, port, open = true) {
   const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist/web');
   if (!fs.existsSync(path.join(webDir, 'index.html'))) {
     log('The web app is not built. Run `npm run build` first.');
@@ -146,11 +155,32 @@ function serve(stats, port) {
     fs.createReadStream(file).pipe(res);
   });
   // Loopback only: the page is never reachable from the network.
-  server.listen(port, '127.0.0.1', () => {
-    const link = `http://127.0.0.1:${port}/?data=api`;
-    log(`\nYour story is ready at ${link}\nPress Ctrl+C to stop.`);
-    openBrowser(link);
+  let tries = 0;
+  const listen = (p) => server.listen(p, '127.0.0.1');
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE' && tries < 20) {
+      tries++;
+      listen(port + tries);
+      return;
+    }
+    log(err.code === 'EADDRINUSE' ? `Ports ${port} to ${port + tries} are all in use. Try --port <n>.` : err.message);
+    process.exit(1);
   });
+  server.on('listening', () => {
+    const p = server.address().port;
+    const link = `http://127.0.0.1:${p}/?data=api`;
+    if (p !== port) log(`Port ${port} is in use, using ${p} instead.`);
+    log(['', `Your story is ready at ${link}`, open ? 'Opening it in your browser. Press Ctrl+C to stop.' : 'Press Ctrl+C to stop.'].join('\n'));
+    if (open) openBrowser(link);
+  });
+  const stop = () => {
+    log('\nStopped. Nothing was kept running.');
+    server.close();
+    process.exit(0);
+  };
+  process.once('SIGINT', stop);
+  process.once('SIGTERM', stop);
+  listen(port);
 }
 
 function openBrowser(url) {
@@ -170,6 +200,10 @@ function writeJson(file, data) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  if (args.version) {
+    console.log(VERSION);
+    return;
+  }
   if (args.help) {
     console.log(HELP);
     return;
@@ -184,13 +218,31 @@ async function main() {
     log(`Aggregates written to ${args.export} (${Object.keys(partial.sessions).length} sessions). No message content is included.`);
     return;
   }
+  if (!Object.keys(partial.sessions).length && !partial.caches.length) {
+    log(
+      [
+        '',
+        'No Claude Code activity found.',
+        'claudewrapped reads the logs Claude Code keeps in ~/.claude/projects (or $CLAUDE_CONFIG_DIR).',
+        'Use Claude Code for a while, or point to another config folder with --dir <path>.',
+      ].join('\n'),
+    );
+    process.exitCode = 1;
+    return;
+  }
   const stats = finalize(partial, { year: args.year });
   log(['', ...coverageReport(stats)].join('\n'));
+  if (!stats.totals.activeDays) {
+    log(`\nNo activity in ${args.year}. Try --year all, or another year with --year <yyyy>.`);
+    process.exitCode = 1;
+    return;
+  }
   if (args.json) {
     writeJson(args.json, stats);
     log(`Stats written to ${args.json}`);
   }
-  if (args.open) serve(stats, args.port);
+  // --no-open still serves the story, without opening a browser; --json alone just writes the file.
+  if (args.open || !args.json) serve(stats, args.port, args.open);
 }
 
 main().catch((err) => {

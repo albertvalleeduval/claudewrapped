@@ -103,7 +103,7 @@ From public information (Settings, Privacy, Export data; a link arrives by email
 | Web searches | `assistant.message.usage.server_tool_use.web_search_requests`. |
 | Best day, month, weekday | Messages per local day, merged across sources and the stats cache. |
 | Commits | `git log --all --no-merges` over repositories touched by sessions (working folder and git roots of edited files) plus common dev folders, filtered by the user's identities (`user.email` and `user.name`, global and per repository, plus other addresses used under the same name). Deduplicated by hash. "With Claude" means a `Co-authored-by` trailer naming Claude or Anthropic. |
-| GitHub calendar | `gh api graphql` `viewer.contributionsCollection.contributionCalendar` when `gh` is signed in; `--no-github` turns it off. |
+| GitHub calendar | `gh api graphql` `viewer.contributionsCollection.contributionCalendar` only with `--github`, when `gh` is signed in (off by default: it is the one lookup that contacts a server). |
 
 ### Cost
 
