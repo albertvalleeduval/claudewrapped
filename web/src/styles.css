@@ -272,18 +272,6 @@ button {
   z-index: 15;
 }
 
-.paused-hint {
-  position: absolute;
-  bottom: calc(var(--u) * 4);
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: calc(var(--u) * 3.2);
-  z-index: 20;
-  opacity: 0.75;
-  pointer-events: none;
-}
-
 /* Skip buttons appear when reached with the keyboard. */
 .sr-only:focus-within {
   position: absolute;

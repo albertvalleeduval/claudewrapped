@@ -166,9 +166,12 @@ export function Story({ slides, brand }: { slides: SlideDef[]; brand: ReactNode 
           </button>
         </div>
 
-        {userPaused && <div className="paused-hint">Paused. Press space or the play button to continue.</div>}
         <p className="sr-only" aria-live="polite">
           {`Screen ${index + 1} of ${slides.length}. ${slide.label}`}
+        </p>
+        {/* Pausing is announced to screen readers only: the play button shows it on screen. */}
+        <p className="sr-only" aria-live="polite">
+          {userPaused ? 'Paused.' : ''}
         </p>
       </div>
     </div>
