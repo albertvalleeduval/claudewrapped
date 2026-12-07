@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { LanguageBar, Num } from '../components/Charts';
+import { Num } from '../components/Charts';
 import { Sprig } from '../components/Illustrations';
 import { Reveal } from '../components/Reveal';
 import { WEEKDAYS, fmt, monthName } from '../data';
@@ -20,21 +20,17 @@ export function Projects({ stats, hideNames, onToggleNames }: { stats: Stats; hi
   const leaves = Array.from({ length: 12 }, (_, i) => c?.byMonth.find((m) => m.month === `${year}-${String(i + 1).padStart(2, '0')}`)?.commits ?? 0);
   return (
     <>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 'calc(var(--u) * 6)' }}>
-        <div>
-          <Reveal as="p" className="kicker" delay={0.1}>
-            Where the hours went
-          </Reveal>
-          <Reveal as="h2" className="headline" delay={0.3} style={{ marginTop: 'calc(var(--u) * 3)' }}>
-            Your top <em>projects</em>
-          </Reveal>
-        </div>
-        <Reveal delay={0.5}>
-          <button type="button" className={`pill interactive${hideNames ? '' : ' ghost'}`} onClick={onToggleNames} aria-pressed={hideNames}>
-            {hideNames ? 'Show names' : 'Hide names'}
-          </button>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 'calc(var(--u) * 6)' }}>
+        <Reveal as="p" className="kicker" delay={0.1}>
+          Where the hours went
+        </Reveal>
+        <Reveal delay={0.6}>
+          <NamesLink hideNames={hideNames} onToggle={onToggleNames} />
         </Reveal>
       </div>
+      <Reveal as="h2" className="headline" delay={0.3} style={{ marginTop: 'calc(var(--u) * 3)' }}>
+        Your top <em>projects</em>
+      </Reveal>
 
       <ol style={{ listStyle: 'none', margin: 'calc(var(--u) * 4.5) 0 calc(var(--u) * 3.5)', padding: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-evenly', gap: 'calc(var(--u) * 1.6)', flex: 1, maxHeight: 'calc(var(--u) * 90)' }}>
         {list.map((p, i) => (
@@ -96,15 +92,15 @@ export function Projects({ stats, hideNames, onToggleNames }: { stats: Stats; hi
           <Sprig values={leaves} size="calc(var(--u) * 11)" style={{ marginRight: 'calc(var(--u) * 2)', marginBottom: 'calc(var(--u) * -2)' }} />
         </Reveal>
       )}
-
-      {stats.languages.length > 0 && (
-        <Reveal delay={1.9} style={{ marginTop: 'calc(var(--u) * 3.6)' }}>
-          <p className="kicker" style={{ fontSize: 'calc(var(--u) * 3.6)', opacity: 0.75, marginBottom: 'calc(var(--u) * 2)' }}>
-            What Claude wrote for you
-          </p>
-          <LanguageBar languages={stats.languages} delay={2.1} />
-        </Reveal>
-      )}
     </>
+  );
+}
+
+/** A quiet text link: small, underlined, never competing with the title. */
+export function NamesLink({ hideNames, onToggle, style }: { hideNames: boolean; onToggle: () => void; style?: React.CSSProperties }) {
+  return (
+    <button type="button" className="text-link interactive" onClick={onToggle} aria-pressed={hideNames} style={style}>
+      {hideNames ? 'show names' : 'hide names'}
+    </button>
   );
 }

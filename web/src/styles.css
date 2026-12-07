@@ -274,6 +274,28 @@ button {
   box-shadow: inset 0 0 0 1.5px currentColor;
 }
 
+.text-link {
+  border: 0;
+  padding: calc(var(--u) * 1) 0;
+  background: none;
+  font-size: calc(var(--u) * 2.9);
+  opacity: 0.6;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.text-link:hover,
+.text-link:focus-visible {
+  opacity: 1;
+}
+
+.text-link:focus-visible {
+  outline: 1.5px solid currentColor;
+  outline-offset: 2px;
+}
+
 .interactive {
   position: relative;
   z-index: 15;
