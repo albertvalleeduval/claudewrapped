@@ -342,7 +342,7 @@ button {
   display: none !important;
 }
 
-/* Share sheet */
+/* Share sheet: a grid of targets, like the system one. */
 .sheet-backdrop {
   position: absolute;
   inset: 0;
@@ -356,14 +356,19 @@ button {
   right: 0;
   bottom: 0;
   z-index: 25;
-  max-height: 92%;
-  overflow-y: auto;
-  padding: calc(var(--u) * 5) calc(var(--u) * 6) calc(var(--u) * 6);
+  padding: calc(var(--u) * 2.6) calc(var(--u) * 6) calc(var(--u) * 6);
   border-radius: calc(var(--u) * 5) calc(var(--u) * 5) 0 0;
   background: var(--ivory);
   color: var(--soot);
   font-size: calc(var(--u) * 3.4);
-  user-select: text;
+}
+
+.sheet-grip {
+  width: calc(var(--u) * 10);
+  height: 4px;
+  margin: 0 auto calc(var(--u) * 3);
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--soot) 18%, transparent);
 }
 
 .sheet-head {
@@ -382,84 +387,104 @@ button {
 }
 
 .sheet-close {
-  width: calc(var(--u) * 8);
-  height: calc(var(--u) * 8);
+  width: max(44px, calc(var(--u) * 9));
+  height: max(44px, calc(var(--u) * 9));
   border: 0;
   border-radius: 99px;
   background: color-mix(in srgb, var(--soot) 8%, transparent);
-  font-size: calc(var(--u) * 5);
+  font-size: calc(var(--u) * 5.5);
   line-height: 1;
   cursor: pointer;
 }
 
-.sheet-section {
-  margin-top: calc(var(--u) * 4);
-}
-
-.sheet h3 {
-  margin: 0 0 calc(var(--u) * 1);
-  font-size: calc(var(--u) * 3);
-  font-weight: 500;
-  opacity: 0.6;
-}
-
-.sheet-row {
+.share-grid {
   display: grid;
-  grid-template-columns: 1fr auto;
-  column-gap: calc(var(--u) * 3);
-  width: 100%;
-  padding: calc(var(--u) * 2.2) 0;
+  grid-template-columns: repeat(4, 1fr);
+  row-gap: calc(var(--u) * 5);
+  column-gap: calc(var(--u) * 2);
+  margin-top: calc(var(--u) * 6);
+}
+
+.share-target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+  min-width: 44px;
+  padding: 0;
   border: 0;
-  border-top: 1px solid color-mix(in srgb, var(--soot) 14%, transparent);
   background: none;
   color: inherit;
-  text-align: left;
   text-decoration: none;
   cursor: pointer;
 }
 
-.sheet-row:disabled {
+.share-target:disabled {
   opacity: 0.45;
   cursor: default;
 }
 
-.sheet-row:focus-visible,
-.sheet-close:focus-visible {
-  outline: 2px solid var(--clay);
-  outline-offset: 2px;
+.share-target[aria-busy='true'] {
+  opacity: 1;
 }
 
-.sheet-title {
-  font-size: calc(var(--u) * 3.9);
+.share-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: max(48px, calc(var(--u) * 14.5));
+  height: max(48px, calc(var(--u) * 14.5));
+  border-radius: 28%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--soot) 12%, transparent);
+}
+
+.share-target:hover .share-tile {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--soot) 30%, transparent);
+}
+
+.share-target:focus {
+  outline: none;
+}
+
+.share-target:focus-visible .share-tile,
+.sheet-close:focus-visible {
+  outline: 2px solid var(--clay);
+  outline-offset: 3px;
+}
+
+.share-ring {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  pointer-events: none;
+}
+
+.share-label {
+  font-size: calc(var(--u) * 3.1);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.share-label.ok {
+  color: var(--kiln);
   font-weight: 500;
 }
 
-.sheet-note {
-  grid-column: 1;
+.sheet-hint {
+  min-height: 1.4em;
+  margin: calc(var(--u) * 5) 0 0;
   font-size: calc(var(--u) * 3);
-  opacity: 0.65;
-  margin-top: calc(var(--u) * 0.4);
-}
-
-.sheet-status {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  font-size: calc(var(--u) * 3);
+  text-align: center;
   color: var(--kiln);
-  font-variant-numeric: tabular-nums;
 }
 
-.sheet-hint,
 .sheet-foot {
-  margin: calc(var(--u) * 1.6) 0 0;
+  margin: calc(var(--u) * 2) 0 0;
   font-size: calc(var(--u) * 2.9);
-  line-height: 1.4;
+  text-align: center;
   opacity: 0.7;
-}
-
-.sheet-foot {
-  margin-top: calc(var(--u) * 4);
 }
 
 .sheet-foot .text-link {

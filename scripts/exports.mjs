@@ -1,15 +1,19 @@
 // Drives the share sheet with Playwright and saves every export into
-// .local/exports (git-ignored), plus screenshots of the open sheet.
-// Usage: start `npm run dev`, then `npm run exports [-- --local]`.
+// .local/exports (git-ignored), plus screenshots of the open sheet at every
+// viewport.
+// Usage: start `npm run dev`, then `npm run exports -- [--local] [--names shown] [--out name]`.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const local = process.argv.includes('--local');
+const args = process.argv.slice(2);
+const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
+const local = args.includes('--local');
+const names = opt('--names');
 const base = process.env.WRAPPED_URL || 'http://127.0.0.1:5173/';
-const outDir = path.resolve('.local/exports', local ? 'local' : 'demo');
+const outDir = path.resolve('.local/exports', opt('--out') || [local ? 'local' : 'demo', names === 'shown' && 'names'].filter(Boolean).join('-'));
 fs.mkdirSync(outDir, { recursive: true });
-const q = (extra) => `${base}?${[extra, local && 'data=local'].filter(Boolean).join('&')}`;
+const q = (extra) => `${base}?${[extra, local && 'data=local', names && `names=${names}`].filter(Boolean).join('&')}`;
 
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, acceptDownloads: true });
@@ -18,41 +22,55 @@ const page = await context.newPage();
 
 await page.goto(q(''), { waitUntil: 'networkidle' });
 const count = await page.locator('.progress span').count();
-await page.goto(q(`slide=${count}`), { waitUntil: 'networkidle' });
-await page.waitForTimeout(1500);
-await page.getByRole('button', { name: 'Share', exact: true }).click();
-await page.waitForTimeout(800);
-await page.screenshot({ path: path.join(outDir, 'sheet-390x844.png') });
+const openSheet = async (p) => {
+  await p.goto(q(`slide=${count}`), { waitUntil: 'networkidle' });
+  await p.waitForTimeout(1500);
+  await p.getByRole('button', { name: 'Share', exact: true }).click();
+  await p.waitForTimeout(800);
+};
+await openSheet(page);
 
 const sheet = page.getByRole('dialog');
-for (const title of ['Carousel, as a PDF', 'Story images', 'Feed carousel', 'Square card', 'Story card']) {
+for (const label of ['LinkedIn carousel', 'Instagram story', 'Instagram feed', 'Save the square card', 'Save the story card']) {
   const started = Date.now();
-  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 240000 }), sheet.getByRole('button', { name: new RegExp(`^${title}`) }).click()]);
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 240000 }), sheet.getByRole('button', { name: new RegExp(`^${label}`) }).click()]);
   const file = path.join(outDir, dl.suggestedFilename());
   await dl.saveAs(file);
   const kb = Math.round(fs.statSync(file).size / 1024);
   console.log(`${path.basename(file)}  ${kb} kB  ${((Date.now() - started) / 1000).toFixed(1)} s`);
+  if (label === 'LinkedIn carousel') await page.screenshot({ path: path.join(outDir, 'sheet-saved-390x844.png') });
 }
 
-await sheet.getByRole('button', { name: /^Copy image/ }).click();
-await page.waitForFunction(() => document.querySelector('[role=dialog]')?.textContent?.includes('Copied') || document.querySelector('[role=dialog]')?.textContent?.includes('went wrong'), null, { timeout: 60000 });
+await sheet.getByRole('button', { name: /^Copy the square card/ }).click();
+await page.waitForFunction(() => /Copied|Failed/.test(document.querySelector('[role=dialog]')?.textContent || ''), null, { timeout: 60000 });
 const copied = await page.evaluate(async () => {
   const items = await navigator.clipboard.read();
-  const blob = await items[0].getType('image/png');
-  return blob.size;
+  return (await items[0].getType('image/png')).size;
 });
 console.log(`clipboard: image/png, ${Math.round(copied / 1024)} kB`);
-const x = await sheet.getByRole('link', { name: /Post on X/ }).getAttribute('href');
-console.log(`X intent: ${x}`);
-await page.screenshot({ path: path.join(outDir, 'sheet-390x844-done.png') });
+const xLink = sheet.getByRole('link', { name: /Post on X/ });
+console.log(`X intent: ${await xLink.getAttribute('href')}`);
+// Tap X without leaving the page, to show its hint.
+await page.evaluate(() => document.querySelector('[role=dialog] a')?.addEventListener('click', (e) => e.preventDefault()));
+await xLink.click();
+await page.waitForTimeout(300);
+await page.screenshot({ path: path.join(outDir, 'sheet-after-x-390x844.png') });
 
-// The sheet on a desktop window.
-const desk = await context.newPage();
-await desk.setViewportSize({ width: 1920, height: 880 });
-await desk.goto(q(`slide=${count}`), { waitUntil: 'networkidle' });
-await desk.waitForTimeout(1500);
-await desk.getByRole('button', { name: 'Share', exact: true }).click();
-await desk.waitForTimeout(800);
-await desk.screenshot({ path: path.join(outDir, 'sheet-1920x880.png') });
+// The open sheet at every viewport.
+const shotDir = opt('--shots') ? path.resolve(opt('--shots')) : outDir;
+fs.mkdirSync(shotDir, { recursive: true });
+for (const [w, h, dpr] of [[360, 640, 2], [390, 844, 2], [1366, 768, 1], [1920, 880, 1]]) {
+  const p = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });
+  await openSheet(p);
+  const box = await p.locator('.frame').boundingBox();
+  const scrolls = await p.evaluate(() => {
+    const s = document.querySelector('.sheet');
+    return s.scrollHeight > s.clientHeight + 1 || s.getBoundingClientRect().top < document.querySelector('.frame').getBoundingClientRect().top;
+  });
+  const small = await p.evaluate(() => [...document.querySelectorAll('.share-target, .sheet-close')].filter((e) => e.getBoundingClientRect().width < 44 || e.getBoundingClientRect().height < 44).length);
+  await p.screenshot({ path: path.join(shotDir, `sheet-${w}x${h}${names === 'shown' ? '-names' : ''}.png`), clip: box });
+  console.log(`sheet ${w}x${h}: ${scrolls ? 'DOES NOT FIT' : 'fits'}, ${small} target(s) under 44 px`);
+  await p.close();
+}
 
 await browser.close();
