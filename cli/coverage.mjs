@@ -10,7 +10,7 @@ export function coverageReport(stats) {
   if (!c.from || !c.to) return ['Coverage: no activity found for this period.'];
   const lines = [`Coverage: ${shortDate(c.from)} to ${shortDate(c.to)}, ${stats.totals.activeDays} active days.`];
   for (const s of c.sources) {
-    const what = s.kind === 'logs' ? `session logs${s.sessions != null ? ` (${s.sessions} sessions)` : ''}` : 'stats cache (daily totals only)';
+    const what = s.kind === 'logs' ? `session logs${s.sessions != null ? ` (${s.sessions} ${s.sessions === 1 ? 'session' : 'sessions'})` : ''}` : 'stats cache (daily totals only)';
     lines.push(`  ${s.label}: ${what}, ${shortDate(s.from)} to ${shortDate(s.to)}`);
   }
   for (const g of c.gaps) lines.push(`  missing: ${shortDate(g.from)} to ${shortDate(g.to)} (${g.days} days with no data)`);

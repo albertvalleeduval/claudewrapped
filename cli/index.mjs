@@ -77,6 +77,7 @@ function parseArgs(argv) {
 }
 
 const log = (...m) => console.error(...m);
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 async function collectLocal(args) {
   const dirs = [...new Set([...defaultDirs(), ...args.dirs.map((d) => path.resolve(d))])];
@@ -95,7 +96,7 @@ async function collectLocal(args) {
     const started = Date.now();
     const { sessions, stats } = await collectDir(dir, label, progress);
     if (progress) process.stderr.write('\n');
-    log(`${label}: ${Object.keys(sessions).length} sessions from ${stats.files} files in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+    log(`${label}: ${plural(Object.keys(sessions).length, 'session')} from ${stats.files} files in ${((Date.now() - started) / 1000).toFixed(1)} s`);
     Object.assign(partial.sessions, sessions);
     partial.sources.push({ label, ...stats, cleanupPeriodDays: readCleanupDays(dir) });
     const cache = readStatsCache(dir, label);
@@ -215,7 +216,7 @@ async function main() {
 
   if (args.export) {
     writeJson(args.export, partial);
-    log(`Aggregates written to ${args.export} (${Object.keys(partial.sessions).length} sessions). No message content is included.`);
+    log(`Aggregates written to ${args.export} (${plural(Object.keys(partial.sessions).length, 'session')}). No message content is included.`);
     return;
   }
   if (!Object.keys(partial.sessions).length && !partial.caches.length) {
