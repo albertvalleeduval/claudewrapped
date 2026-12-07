@@ -39,7 +39,7 @@ A year of work fired in clay. Big, warm, flat colour fields like glazed tiles; a
 | Cool counterpoint | Glaze | `#A8C3C4` |
 | Quiet green | Moss | `#56603A` |
 
-Each screen owns one ground colour (Clay, Soot, Glaze, Ochre, Ivory) and uses at most two other colours on it. No gradients, no glow, no purple.
+Each screen owns one ground colour (Soot, Clay, Ivory, Kiln, Ochre, Glaze, Bisque) and uses at most two other colours on it. No gradients, no glow, no purple.
 
 ### Type
 
@@ -66,6 +66,19 @@ Each screen owns one ground colour (Clay, Soot, Glaze, Ochre, Ivory) and uses at
 5. **Marginalia**: short italic serif asides with a hand-drawn arrow, the editor's note in the margin ("about 41 feature films").
 6. **Ledger**: thin rules and tabular mono numbers, used on the summary card like a receipt from the year.
 7. **Paper grain**: a very light SVG noise over every ground.
+
+### Illustration layer (phase 2)
+
+Anthropic's and Claude's wider marketing imagery leans on loose, hand-drawn editorial illustrations: a hand holding a few connected nodes, a plant branching into growth stages, petals rising from a palm, thought bubbles, a pencil drawing circles, all as dark ink lines with flat clay, ivory or sand fills on calm grounds. The "Keep thinking" campaign itself is film and photography of real people, so the illustrated flavour comes from the site and product imagery rather than the campaign. ([Anthropic news imagery](https://www.anthropic.com/news), [Axios on the campaign](https://www.axios.com/2025/09/18/anthropic-brand-campaign-claude), [Creative Bloq](https://www.creativebloq.com/creative-inspiration/advertising/claudes-new-ad-is-a-refreshing-take-on-ai-branding))
+
+We borrow the register, not the drawings. All illustrations are drawn from scratch in SVG, with ink outlines, flat Kiln fills and a slight wobble from a displacement filter so lines feel hand-made:
+
+8. **Butterfly**: wings whose veins fan out like the ember's rays; the wings beat slowly and stop when the story is paused. Used on the time and "how you work" screens, and sized to whatever free space a tall phone leaves (it disappears when there is no room).
+9. **Sprig**: a stem with one leaf per month, leaf size from that month's commits. Sits beside the commit count.
+10. **Paper stack and landmark**: the year's tokens printed as paperbacks and stacked next to a mountain or tower outline at true relative height.
+11. **Constellation**: the favourite tools as nodes joined by dotted curves, node size from use.
+
+The ember stays the signature motif and now also carries data on the model screen: 24 rays shared out between models by their share of output, each model in its own glaze.
 
 ### Copy voice
 
