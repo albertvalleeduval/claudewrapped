@@ -291,9 +291,13 @@ button {
   opacity: 1;
 }
 
+/* No box around a link after a click; with the keyboard, a bolder underline. */
+.text-link:focus {
+  outline: none;
+}
+
 .text-link:focus-visible {
-  outline: 1.5px solid currentColor;
-  outline-offset: 2px;
+  text-decoration-thickness: 2px;
 }
 
 .interactive {
