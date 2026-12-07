@@ -73,6 +73,17 @@ export function compact(n: number) {
 
 export const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
 
+/** A duration for small and large years alike: minutes under an hour, else whole hours. */
+export function duration(hours: number) {
+  if (hours < 1) {
+    const m = Math.max(1, Math.round(hours * 60));
+    return { n: m, short: 'min', long: m === 1 ? 'minute' : 'minutes' };
+  }
+  const h = Math.round(hours);
+  return { n: h, short: 'h', long: h === 1 ? 'hour' : 'hours' };
+}
+
+
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** "2026-11-23" -> "Nov 23". */

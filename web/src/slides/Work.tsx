@@ -61,7 +61,7 @@ export function Work({ stats, paused }: { stats: Stats; paused: boolean }) {
       )}
 
       <Reveal delay={1.5} style={{ display: 'flex', gap: 'calc(var(--u) * 5)', borderTop: '1.5px solid color-mix(in srgb, var(--soot) 30%, transparent)', paddingTop: 'calc(var(--u) * 4)' }}>
-        <Figure n={fmt(t.subagents)} label={t.subagents === 1 ? 'subagent sent off on an errand' : 'subagents sent off on errands'} />
+        {t.subagents > 0 && <Figure n={fmt(t.subagents)} label={t.subagents === 1 ? 'subagent sent off on an errand' : 'subagents sent off on errands'} />}
         {longest && s && <Figure n={s.n} unit={s.unit} label={`your longest unbroken sitting, ${shortDate(longest.date)}`} />}
       </Reveal>
     </>

@@ -3,7 +3,7 @@ import { useReducedMotion } from '../lib/still';
 import { Num } from '../components/Charts';
 import { Sprig } from '../components/Illustrations';
 import { Reveal } from '../components/Reveal';
-import { WEEKDAYS, fmt, monthName } from '../data';
+import { WEEKDAYS, duration, fmt, monthName } from '../data';
 import type { Stats } from '../types';
 
 const SLAB_COLORS = ['var(--clay)', 'var(--ochre)', 'var(--glaze)', 'var(--moss)', 'var(--kiln)'];
@@ -53,7 +53,7 @@ export function Projects({ stats, hideNames, onToggleNames }: { stats: Stats; hi
                 {hideNames ? maskedName(i) : p.name}
               </span>
               <span style={{ fontSize: 'calc(var(--u) * 3.4)', opacity: 0.75 }}>
-                <Num n={fmt(p.hours)} unit="h" />
+                <Num n={fmt(duration(p.hours).n)} unit={duration(p.hours).short} />
               </span>
             </div>
             <motion.div

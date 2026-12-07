@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { LanguageBar, YearGrid } from '../components/Charts';
 import { ClaudeMark } from '../components/ClaudeMark';
 import { Reveal } from '../components/Reveal';
-import { fmt, monthName, shortDate } from '../data';
+import { duration, fmt, monthName, shortDate } from '../data';
 import type { Stats } from '../types';
 import { ShareSheet } from '../share/ShareSheet';
 import { NamesLink, maskedName, topProjects } from './Projects';
@@ -79,14 +79,14 @@ export function ShareCard({ stats, hideNames, format, exporting = false }: { sta
       {!square && <p style={{ margin: `${cu(2)} 0 0`, fontSize: cu(3.3), lineHeight: 1.35 }}>{stats.archetype.blurb}</p>}
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: cu(2), marginTop: square ? cu(3.5) : cu(4) }}>
-        <Tile small={square} label="Hours with Claude" value={fmt(t.hours)} tone="clay" sub={square ? undefined : `${fmt(t.activeDays)} active days`} />
-        <Tile small={square} label={square ? 'Longest streak, days' : 'Longest streak'} value={fmt(t.longestStreak.days)} sub={square ? undefined : 'days in a row'} />
+        <Tile small={square} label={t.hours < 1 ? 'Minutes with Claude' : 'Hours with Claude'} value={fmt(duration(t.hours).n)} tone="clay" sub={square ? undefined : `${fmt(t.activeDays)} active ${t.activeDays === 1 ? 'day' : 'days'}`} />
+        <Tile small={square} label={square ? 'Longest streak, days' : 'Longest streak'} value={fmt(t.longestStreak.days)} sub={square ? undefined : t.longestStreak.days === 1 ? 'day' : 'days in a row'} />
         {stats.commits ? <Tile small={square} label="Commits" value={fmt(stats.commits.total)} sub={square ? undefined : `${Math.round((stats.commits.coAuthoredWithClaude / stats.commits.total) * 100)}% with Claude`} /> : <Tile small={square} label="Sessions" value={fmt(t.sessions)} />}
         <Tile small={square} label="Model" value={model?.label ?? '–'} tone="kiln" sub={effort && !square ? `mostly ${effort.level} effort` : undefined} />
         {story && (
           <>
             <Tile label="Best month" value={t.bestMonth ? monthName(t.bestMonth.month) : '–'} tone="ochre" />
-            <Tile label="Best day" value={t.bestDay ? shortDate(t.bestDay.date) : '–'} sub={t.bestDay ? `${Math.round(t.bestDay.hours)} hours` : undefined} />
+            <Tile label="Best day" value={t.bestDay ? shortDate(t.bestDay.date) : '–'} sub={t.bestDay ? `${duration(t.bestDay.hours).n} ${duration(t.bestDay.hours).long}` : undefined} />
           </>
         )}
       </div>

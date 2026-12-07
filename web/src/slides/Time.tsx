@@ -3,17 +3,18 @@ import { CountUp } from '../components/CountUp';
 import { Filler } from '../components/Filler';
 import { Butterfly } from '../components/Illustrations';
 import { Reveal } from '../components/Reveal';
-import { fmt, shortDate } from '../data';
+import { duration, fmt, shortDate } from '../data';
 import type { Stats } from '../types';
 
 export function Time({ stats, paused }: { stats: Stats; paused: boolean }) {
   const t = stats.totals;
+  const total = duration(t.hours);
   const year = stats.year === 'all' ? new Date(stats.generatedAt).getFullYear() : stats.year;
   const values = Object.fromEntries(stats.daily.map((d) => [d.date, d.messages]));
   const ledger: [string, React.ReactNode][] = [
     ['Active days', <Num key="a" n={fmt(t.activeDays)} />],
-    ['Longest streak', <Num key="s" n={fmt(t.longestStreak.days)} unit="days in a row" />],
-    ['Best day', t.bestDay ? <span key="b">{shortDate(t.bestDay.date)} <span style={{ opacity: 0.7 }}>· {Math.round(t.bestDay.hours)} h</span></span> : '–'],
+    ['Longest streak', <Num key="s" n={fmt(t.longestStreak.days)} unit={t.longestStreak.days === 1 ? 'day' : 'days in a row'} />],
+    ['Best day', t.bestDay ? <span key="b">{shortDate(t.bestDay.date)} <span style={{ opacity: 0.7 }}>· {duration(t.bestDay.hours).n} {duration(t.bestDay.hours).short}</span></span> : '–'],
   ];
   return (
     <>
@@ -32,10 +33,10 @@ export function Time({ stats, paused }: { stats: Stats; paused: boolean }) {
         This year you spent
       </Reveal>
       <div style={{ position: 'relative', marginTop: 'calc(var(--u) * 5)' }}>
-        <CountUp to={Math.round(t.hours)} className="giant" delay={0.4} />
+        <CountUp to={total.n} className="giant" delay={0.4} />
       </div>
       <Reveal as="h2" className="headline" delay={0.7} style={{ marginTop: 'calc(var(--u) * 3)', position: 'relative' }}>
-        hours <em>with Claude.</em>
+        {total.long} <em>with Claude.</em>
       </Reveal>
 
       <Filler align="flex-end">
