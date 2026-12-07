@@ -1,11 +1,30 @@
 {
-  "name": "claude-wrapped",
-  "version": "0.0.1",
-  "private": true,
-  "description": "An unofficial year in review for Claude users. Reads your local Claude Code logs, computes aggregates on your machine, and plays them back as a story.",
+  "name": "claudewrapped",
+  "version": "1.0.0",
+  "description": "An unofficial, Wrapped-style year in review for Claude Code. Reads your local logs, computes everything on your machine and plays it back as a story in your browser. Not affiliated with Anthropic.",
+  "keywords": [
+    "claude",
+    "claude-code",
+    "wrapped",
+    "year-in-review",
+    "stats",
+    "cli",
+    "local-first",
+    "privacy"
+  ],
+  "author": "albertvalleeduval",
   "license": "MIT",
+  "homepage": "https://github.com/albertvalleeduval/claudewrapped#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/albertvalleeduval/claudewrapped.git"
+  },
+  "bugs": {
+    "url": "https://github.com/albertvalleeduval/claudewrapped/issues"
+  },
   "type": "module",
   "bin": {
+    "claudewrapped": "cli/index.mjs",
     "claude-wrapped": "cli/index.mjs"
   },
   "files": [
@@ -23,25 +42,24 @@
     "parse": "node cli/index.mjs --json .local/stats.json --no-open",
     "screenshots": "node scripts/screenshots.mjs",
     "exports": "node scripts/exports.mjs",
-    "demo": "node scripts/make-demo.mjs"
+    "demo": "node scripts/make-demo.mjs",
+    "prepack": "npm run build && npm test"
   },
-  "dependencies": {
+  "devDependencies": {
     "@fontsource-variable/fraunces": "^5.3.1",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
-    "fflate": "^0.8.4",
-    "html-to-image": "^1.11.13",
-    "jspdf": "^4.2.1",
-    "motion": "^15.0.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
-  "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "fflate": "^0.8.4",
+    "html-to-image": "^1.11.13",
+    "jspdf": "^4.2.1",
+    "motion": "^15.0.1",
     "playwright": "^1.65.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
   }
