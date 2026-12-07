@@ -1,6 +1,7 @@
-// Captures every story screen at several viewports, plus both share-card
-// exports, with Playwright into .local/screenshots (git-ignored). Also checks
+// Captures every story screen at several viewports with Playwright into
+// .local/screenshots (git-ignored). Also checks
 // each screen for text that leaves the story card or collides with other text.
+// The share exports are covered by scripts/exports.mjs.
 // Usage: start `npm run dev`, then `npm run screenshots [-- --local] [-- --out v2]`.
 // --local captures your own data (?data=local).
 import { chromium } from 'playwright';
@@ -79,14 +80,6 @@ for (const s of viewports) {
     const issues = await page.evaluate(layoutProblems);
     problems += issues.length;
     console.log(file + (issues.length ? `\n  ! ${issues.join('\n  ! ')}` : ''));
-  }
-  if (s.name === 'phone-390x844') {
-    for (const [label, fmt] of [['Save story', '9x16'], ['Save square', '1x1']]) {
-      const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.getByRole('button', { name: label }).click()]);
-      const file = path.join(outDir, `card-${fmt}.png`);
-      await dl.saveAs(file);
-      console.log(file);
-    }
   }
   await page.close();
 }

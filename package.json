@@ -22,6 +22,7 @@
     "preview": "vite preview --config web/vite.config.ts",
     "parse": "node cli/index.mjs --json .local/stats.json --no-open",
     "screenshots": "node scripts/screenshots.mjs",
+    "exports": "node scripts/exports.mjs",
     "demo": "node scripts/make-demo.mjs"
   },
   "dependencies": {
