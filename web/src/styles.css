@@ -157,6 +157,13 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+/* Figures in running text: tabular, but proportional commas and signs. */
+.num {
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
 .aside {
   font-family: var(--serif);
   font-style: italic;

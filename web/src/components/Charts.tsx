@@ -98,11 +98,14 @@ export function LanguageBar({ languages, height = 'calc(var(--u) * 2.6)', legend
   );
 }
 
-/** A number and its unit, with the unit set smaller in the text face (avoids wide mono spaces). */
+/**
+ * A number and its unit. Figures use the text face with tabular numerals: in a
+ * monospaced face the thousands comma takes a full cell and reads "2 , 837".
+ */
 export function Num({ n, unit }: { n: string; unit?: string }) {
   return (
     <span>
-      <span className="mono">{n}</span>
+      <span className="num">{n}</span>
       {unit && <span style={{ fontFamily: 'var(--sans)', fontSize: '0.86em', marginLeft: '0.28em' }}>{unit}</span>}
     </span>
   );
