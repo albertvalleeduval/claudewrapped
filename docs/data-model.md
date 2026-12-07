@@ -67,6 +67,7 @@ Everything is computed locally. The parser keeps counts, durations and names (of
 | API-equivalent cost | Tokens times the price table in `cli/pricing.mjs` (cache writes at 1.25x or 2x input by TTL, cache reads at the model's rate). Checked against `cost-state.totalCostUSD` on overlapping sessions: within about 1 percent. |
 | Longest session | Session with the most engaged time. |
 | Subagents spawned | Count of subagent log files (or `Agent`/`Task` tool calls). |
+| Busiest day in tool calls | Logs: tool calls per UTC hour bucket (`toolsByHour`, deduplicated by `tool_use.id`), summed per local day; the stats cache's `toolCallCount` on days only the cache covers. Exports carry `toolsByHour` per session, so it survives `--export` and `--merge`; sessions from older exports without it simply add nothing. |
 | Interruptions | User records starting with `[Request interrupted`. |
 | "You're absolutely right" | Case-insensitive matches in assistant `text` blocks; only the count is kept. |
 | Archetype | Rules over the aggregates (night-owl share, subagent ratio, streak, share of web, write and read tools). |

@@ -121,6 +121,7 @@ function newSession(id, source) {
     usage: {},
     costByDay: {},
     tools: {},
+    toolHours: {},
     skills: {},
     slash: {},
     exts: {},
@@ -251,6 +252,7 @@ export async function collectDir(dir, source, onProgress) {
             if (b.id) seenTool.add(b.id);
             const name = String(b.name || 'unknown');
             inc(s.tools, name);
+            inc(s.toolHours, hk);
             const input = b.input || {};
             const touchedPath = input.file_path || input.notebook_path;
             if (typeof touchedPath === 'string' && path.isAbsolute(touchedPath)) {
@@ -345,6 +347,8 @@ export async function collectDir(dir, source, onProgress) {
       usage: s.usage,
       costByDay: s.costByDay,
       tools: s.tools,
+      // Tool calls per UTC hour bucket, for the busiest day.
+      toolsByHour: s.toolHours,
       skills: s.skills,
       slash: s.slash,
       exts: s.exts,

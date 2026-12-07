@@ -68,6 +68,7 @@ export function finalize(partial, opts) {
   const inYear = (d) => year === 'all' || d.getFullYear() === year;
 
   const dayMsgs = new Map();
+  const dayTools = new Map();
   const dayMs = new Map();
   const monthMs = new Map();
   const monthCost = new Map();
@@ -104,6 +105,10 @@ export function finalize(partial, opts) {
       if (day < r.from) r.from = day;
       if (day > r.to) r.to = day;
       sourceRange.set(s.source, r);
+    }
+    for (const [k, n] of Object.entries(s.toolsByHour || {})) {
+      const d = fromHourKey(k);
+      if (inYear(d)) inc(dayTools, localDay(d), n);
     }
     for (const [k, ms] of Object.entries(s.engaged)) {
       const d = fromHourKey(k);
@@ -168,6 +173,7 @@ export function finalize(partial, opts) {
       if (c.lastComputedDate && a.date > c.lastComputedDate) continue;
       if (year !== 'all' && Number(a.date.slice(0, 4)) !== year) continue;
       inc(dayMsgs, a.date, a.messageCount);
+      if (a.toolCallCount > 0) inc(dayTools, a.date, a.toolCallCount);
       inc(dayMs, a.date, a.messageCount * msPerMessage);
       inc(monthMs, a.date.slice(0, 7), a.messageCount * msPerMessage);
       cacheMessages += a.messageCount;
@@ -216,6 +222,7 @@ export function finalize(partial, opts) {
   const byMonth = new Map();
   for (const [k, v] of dayMsgs) inc(byMonth, k.slice(0, 7), v);
   const bestDayEntry = [...dayMsgs.entries()].sort((a, b) => b[1] - a[1])[0];
+  const toolDayEntry = [...dayTools.entries()].sort((a, b) => b[1] - a[1])[0];
   const wdMsgs = Array(7).fill(0);
   for (const [k, v] of dayMsgs) wdMsgs[(new Date(k + 'T12:00:00').getDay() + 6) % 7] += v;
 
@@ -328,6 +335,7 @@ export function finalize(partial, opts) {
       longestStreak: streak(days),
       bestDay: bestDayEntry ? { date: bestDayEntry[0], messages: bestDayEntry[1], hours: round1((dayMs.get(bestDayEntry[0]) || 0) / 36e5) } : null,
       bestMonth: top(byMonth, 1, 'month', 'messages')[0] || null,
+      busiestToolDay: toolDayEntry ? { date: toolDayEntry[0], toolCalls: toolDayEntry[1] } : null,
       bestWeekday: wdMsgs.some(Boolean) ? wdMsgs.indexOf(Math.max(...wdMsgs)) : null,
       subagents: totals.subagents,
       interruptions: totals.interruptions,

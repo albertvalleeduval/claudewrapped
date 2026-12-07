@@ -31,6 +31,8 @@ export interface Stats {
     longestStreak: { days: number; from: string | null; to: string | null };
     bestDay: { date: string; messages: number; hours: number } | null;
     bestMonth: { month: string; messages: number } | null;
+    /** Day with the most tool calls (logs, plus the stats cache on days it alone covers). */
+    busiestToolDay?: { date: string; toolCalls: number } | null;
     /** 0 = Monday. */
     bestWeekday: number | null;
     subagents: number;

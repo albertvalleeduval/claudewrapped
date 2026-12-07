@@ -49,6 +49,10 @@
       "messages": 17605
     },
     "bestWeekday": 1,
+    "busiestToolDay": {
+      "date": "2026-03-27",
+      "toolCalls": 1840
+    },
     "subagents": 214,
     "interruptions": 61,
     "absolutelyRight": 37,

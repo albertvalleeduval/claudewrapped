@@ -103,6 +103,7 @@ const stats = {
     bestDay: { date: best.date, messages: best.messages, hours: best.hours },
     bestMonth: [...byMonth].sort((a, b) => b.messages - a.messages).map(({ month, messages }) => ({ month, messages }))[0],
     bestWeekday: wd.indexOf(Math.max(...wd)),
+    busiestToolDay: { date: best.date, toolCalls: 1840 },
     subagents: 214,
     interruptions: 61,
     absolutelyRight: 37,
