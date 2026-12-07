@@ -257,6 +257,10 @@ button {
   color: var(--ivory);
 }
 
+.stage .slide .pill {
+  white-space: nowrap;
+}
+
 .pill.ghost {
   background: transparent;
   color: var(--soot);
@@ -298,4 +302,15 @@ button {
   background: var(--soot);
   color: var(--ivory);
   font-size: calc(var(--u) * 3.2);
+}
+
+/* Illustrations in flexible gaps disappear when the gap is too small to hold them. */
+@container (max-height: 70px) {
+  .filler-art {
+    display: none !important;
+  }
+}
+
+.giant.tokens-giant {
+  font-size: calc(var(--u) * 34);
 }

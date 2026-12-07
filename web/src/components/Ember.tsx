@@ -21,6 +21,8 @@ interface Props {
   rays: number[];
   size: string;
   color: string;
+  /** Optional colour per ray (falls back to `color`). */
+  colors?: string[];
   core?: string;
   seed?: number;
   spin?: boolean;
@@ -35,7 +37,7 @@ interface Props {
  * The ember: an uneven asterisk whose rays are drawn from data. Rays with no
  * activity stay as short stubs so the shape always reads as a whole.
  */
-export function Ember({ rays, size, color, core, seed = 7, spin = true, paused, grow = true, weight = 7.5, className, style }: Props) {
+export function Ember({ rays, size, color, colors, core, seed = 7, spin = true, paused, grow = true, weight = 7.5, className, style }: Props) {
   const reduced = useReducedMotion();
   const rand = rng(seed);
   const n = rays.length;
@@ -68,7 +70,7 @@ export function Ember({ rays, size, color, core, seed = 7, spin = true, paused, 
           y1={l.y1}
           x2={l.x2}
           y2={l.y2}
-          stroke={color}
+          stroke={colors?.[i] ?? color}
           strokeWidth={l.w}
           strokeLinecap="round"
           initial={animate ? { pathLength: 0, opacity: 0 } : false}
