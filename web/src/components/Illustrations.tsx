@@ -230,3 +230,67 @@ export function Constellation({ items, size, style }: { items: { name: string; c
     </svg>
   );
 }
+
+/**
+ * A hand-drawn dial, like a knob on an old kiln: one band per effort level,
+ * shaded by how often it was used, and a needle on the weighted average.
+ */
+export function Dial({ levels, size, style }: { levels: { level: string; share: number }[]; size: string; style?: React.CSSProperties }) {
+  const reduced = useReducedMotion();
+  const f = useId().replace(/:/g, '');
+  const n = levels.length;
+  const cx = 60;
+  const cy = 64;
+  const r = 50;
+  const r0 = 22;
+  const at = (t: number, rad: number) => [cx - Math.cos(t * Math.PI) * rad, cy - Math.sin(t * Math.PI) * rad] as const;
+  const total = levels.reduce((a, l) => a + l.share, 0) || 1;
+  // Needle on the share-weighted average level, from 0 (left) to 1 (right).
+  const mean = n > 1 ? levels.reduce((a, l, i) => a + (i / (n - 1)) * l.share, 0) / total : 0.5;
+  const pad = 0.012;
+  const bands = levels.map((l, i) => {
+    const t0 = i / n + pad;
+    const t1 = (i + 1) / n - pad;
+    const [ax, ay] = at(t0, r);
+    const [bx, by] = at(t1, r);
+    const [cx1, cy1] = at(t1, r0 + 8);
+    const [dx, dy] = at(t0, r0 + 8);
+    return { key: l.level, d: `M${ax} ${ay} A${r} ${r} 0 0 1 ${bx} ${by} L${cx1} ${cy1} A${r0 + 8} ${r0 + 8} 0 0 0 ${dx} ${dy} Z`, share: l.share / total };
+  });
+  const top = Math.max(...bands.map((b) => b.share));
+  const angle = -90 + mean * 180;
+  return (
+    <svg viewBox="0 0 120 76" style={{ width: size, height: `calc(${size} * 76 / 120)`, overflow: 'visible', ...style }} aria-hidden="true">
+      <defs>
+        <Wobble id={f} />
+      </defs>
+      <g filter={`url(#${f})`}>
+        <path d={`M${cx - r - 5} ${cy} A${r + 5} ${r + 5} 0 0 1 ${cx + r + 5} ${cy} Z`} fill="var(--ivory)" stroke="var(--soot)" strokeWidth={1.6} strokeLinejoin="round" />
+        {bands.map((b, i) => (
+          <motion.path
+            key={b.key}
+            d={b.d}
+            fill={b.share === top ? 'var(--ochre)' : 'var(--clay)'}
+            fillOpacity={b.share === top ? 1 : 0.2 + 0.8 * Math.sqrt(b.share / (top || 1))}
+            stroke="var(--soot)"
+            strokeWidth={1.1}
+            strokeLinejoin="round"
+            initial={reduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 + i * 0.1, duration: 0.4 }}
+          />
+        ))}
+        <motion.g
+          style={{ originX: `${cx}px`, originY: `${cy}px`, transformBox: 'view-box' }}
+          initial={reduced ? { rotate: angle } : { rotate: -90 }}
+          animate={{ rotate: angle }}
+          transition={{ type: 'spring', stiffness: 50, damping: 9, delay: 0.9 }}
+        >
+          <path d={`M${cx - 2.6} ${cy} L ${cx} ${cy - r + 4} L ${cx + 2.6} ${cy} Z`} fill="var(--soot)" stroke="var(--soot)" strokeWidth={1} strokeLinejoin="round" />
+        </motion.g>
+        <circle cx={cx} cy={cy} r={6} fill="var(--kiln)" stroke="var(--soot)" strokeWidth={1.4} />
+        <path d={`M${cx - r - 12} ${cy} L ${cx + r + 12} ${cy}`} stroke="var(--soot)" strokeWidth={1.6} {...ink} />
+      </g>
+    </svg>
+  );
+}

@@ -77,6 +77,7 @@ We borrow the register, not the drawings. All illustrations are drawn from scrat
 9. **Sprig**: a stem with one leaf per month, leaf size from that month's commits. Sits beside the commit count.
 10. **Paper stack and landmark**: the year's tokens printed as paperbacks and stacked next to a mountain or tower outline at true relative height.
 11. **Constellation**: the favourite tools as nodes joined by dotted curves, node size from use.
+12. **Dial**: a kiln knob drawn in ink, one band per thinking-effort level shaded by use, the needle on the share-weighted average. Used on the "how you drive Claude" screen, on a Moss ground.
 
 The ember stays the signature motif and now also carries data on the model screen: 18 rays shared out between models by their share of output, each model in its own glaze.
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Ember } from './components/Ember';
 import { dataSourceFromUrl, loadStats } from './data';
 import { Clock } from './slides/Clock';
+import { Drive, hasDriveData } from './slides/Drive';
 import { Model } from './slides/Model';
 import { Intro } from './slides/Intro';
 import { Projects, topProjects } from './slides/Projects';
@@ -28,7 +29,7 @@ export function App() {
     if (!stats) return [];
     const top = topProjects(stats)[0];
     const fav = stats.favourite;
-    return [
+    const all: (SlideDef | false)[] = [
       {
         id: 'intro',
         bg: 'var(--soot)',
@@ -69,8 +70,20 @@ export function App() {
         fg: 'var(--ivory)',
         dark: true,
         duration: 11000,
-        label: fav.model ? `Your model of the year: ${fav.model.label}, mostly at ${fav.effort[0]?.level ?? 'default'} effort.` : 'Your models.',
+        label: fav.model ? `Your model of the year: ${fav.model.label}, ${fav.model.share} percent of Claude's output.` : 'Your models.',
         render: ({ paused }) => <Model stats={stats} paused={paused} />,
+      },
+      hasDriveData(stats) && {
+        id: 'drive',
+        bg: 'var(--moss)',
+        fg: 'var(--ivory)',
+        dark: true,
+        duration: 10000,
+        label: [
+          fav.effort[0] ? `Thinking effort: mostly ${fav.effort[0].level}.` : '',
+          fav.permissionModes[0] ? `Permissions: ${fav.permissionModes[0].label} in ${fav.permissionModes[0].share} percent of sessions.` : '',
+        ].join(' '),
+        render: () => <Drive stats={stats} />,
       },
       {
         id: 'tokens',
@@ -96,6 +109,7 @@ export function App() {
         render: () => <Summary stats={stats} hideNames={hideCardNames} onToggleNames={() => setHideCardNames((h) => !h)} />,
       },
     ];
+    return all.filter((s): s is SlideDef => s !== false);
   }, [stats, hideStoryNames, hideCardNames]);
 
   if (error) return <Message title="Could not load your stats." body={error} />;
