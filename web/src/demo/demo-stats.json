@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-01T09:00:00.000Z",
+  "year": 2026,
+  "demo": true,
+  "sources": {
+    "claudeCode": {
+      "files": 412,
+      "subagentFiles": 96,
+      "lines": 182000,
+      "badLines": 0,
+      "logsFrom": "2026-11-01T08:12:00.000Z",
+      "logsTo": "2026-11-30T23:40:00.000Z"
+    },
+    "statsCache": {
+      "found": true,
+      "lastComputedDate": "2026-10-31",
+      "daysAdded": 171,
+      "tokensMerged": true
+    }
+  },
+  "totals": {
+    "hours": 312.4,
+    "hoursFromLogs": 38.6,
+    "claudeWorkingHours": 141.2,
+    "sessions": 486,
+    "messages": 96420,
+    "prompts": 4180,
+    "assistantMessages": 41230,
+    "activeDays": 193,
+    "longestStreak": {
+      "days": 23,
+      "from": "2026-03-02",
+      "to": "2026-03-24"
+    },
+    "topMonth": {
+      "month": "2026-03",
+      "messages": 14210
+    },
+    "subagents": 214,
+    "interruptions": 61,
+    "absolutelyRight": 37,
+    "toolCalls": 38950
+  },
+  "activity": {
+    "byMonth": [
+      {
+        "month": "2026-01",
+        "messages": 4120
+      },
+      {
+        "month": "2026-02",
+        "messages": 6890
+      },
+      {
+        "month": "2026-03",
+        "messages": 14210
+      },
+      {
+        "month": "2026-04",
+        "messages": 9930
+      },
+      {
+        "month": "2026-05",
+        "messages": 7410
+      },
+      {
+        "month": "2026-06",
+        "messages": 5280
+      },
+      {
+        "month": "2026-07",
+        "messages": 3150
+      },
+      {
+        "month": "2026-08",
+        "messages": 6020
+      },
+      {
+        "month": "2026-09",
+        "messages": 11870
+      },
+      {
+        "month": "2026-10",
+        "messages": 12640
+      },
+      {
+        "month": "2026-11",
+        "messages": 14900
+      }
+    ],
+    "heatmap": [
+      [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        6,
+        22,
+        48,
+        61,
+        58,
+        30,
+        41,
+        66,
+        72,
+        69,
+        51,
+        33,
+        24,
+        28,
+        31,
+        19,
+        8
+      ],
+      [
+        3,
+        1,
+        0,
+        0,
+        0,
+        0,
+        2,
+        9,
+        25,
+        52,
+        64,
+        60,
+        28,
+        45,
+        70,
+        79,
+        71,
+        49,
+        30,
+        22,
+        35,
+        38,
+        21,
+        9
+      ],
+      [
+        4,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        7,
+        20,
+        44,
+        58,
+        55,
+        27,
+        40,
+        62,
+        70,
+        66,
+        47,
+        29,
+        25,
+        40,
+        44,
+        26,
+        12
+      ],
+      [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        8,
+        23,
+        50,
+        63,
+        59,
+        31,
+        43,
+        68,
+        74,
+        70,
+        50,
+        31,
+        23,
+        30,
+        33,
+        20,
+        7
+      ],
+      [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        5,
+        18,
+        39,
+        52,
+        49,
+        26,
+        34,
+        50,
+        55,
+        48,
+        36,
+        22,
+        18,
+        21,
+        24,
+        15,
+        6
+      ],
+      [
+        5,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        3,
+        9,
+        18,
+        24,
+        21,
+        19,
+        25,
+        28,
+        22,
+        17,
+        14,
+        16,
+        29,
+        36,
+        30,
+        16
+      ],
+      [
+        6,
+        3,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        6,
+        14,
+        20,
+        19,
+        17,
+        22,
+        26,
+        20,
+        15,
+        12,
+        19,
+        33,
+        41,
+        34,
+        18
+      ]
+    ],
+    "byHour": [
+      25,
+      7,
+      2,
+      0,
+      0,
+      0,
+      6,
+      36,
+      113,
+      248,
+      330,
+      325,
+      182,
+      239,
+      363,
+      404,
+      366,
+      265,
+      171,
+      147,
+      216,
+      247,
+      165,
+      76
+    ],
+    "nightOwlPct": 7,
+    "peakHour": 15,
+    "peakWeekday": 1
+  },
+  "projects": [
+    {
+      "name": "lighthouse-app",
+      "hours": 74.2,
+      "sessions": 96,
+      "prompts": 1020
+    },
+    {
+      "name": "garden-api",
+      "hours": 51.8,
+      "sessions": 71,
+      "prompts": 690
+    },
+    {
+      "name": "thesis-notes",
+      "hours": 33.5,
+      "sessions": 58,
+      "prompts": 412
+    },
+    {
+      "name": "recipe-box",
+      "hours": 21.9,
+      "sessions": 40,
+      "prompts": 305
+    },
+    {
+      "name": "dotfiles",
+      "hours": 9.4,
+      "sessions": 33,
+      "prompts": 118
+    },
+    {
+      "name": "tiny-synth",
+      "hours": 6.1,
+      "sessions": 12,
+      "prompts": 77
+    }
+  ],
+  "tools": [
+    {
+      "name": "Bash",
+      "count": 12840
+    },
+    {
+      "name": "Read",
+      "count": 10310
+    },
+    {
+      "name": "Edit",
+      "count": 6120
+    },
+    {
+      "name": "Grep",
+      "count": 3210
+    },
+    {
+      "name": "Write",
+      "count": 2140
+    },
+    {
+      "name": "WebSearch",
+      "count": 1290
+    },
+    {
+      "name": "Glob",
+      "count": 1010
+    },
+    {
+      "name": "Agent",
+      "count": 214
+    }
+  ],
+  "skills": [
+    {
+      "name": "pdf",
+      "count": 14
+    },
+    {
+      "name": "frontend-design",
+      "count": 9
+    }
+  ],
+  "slashCommands": [
+    {
+      "name": "/clear",
+      "count": 120
+    },
+    {
+      "name": "/model",
+      "count": 41
+    },
+    {
+      "name": "/compact",
+      "count": 18
+    }
+  ],
+  "languages": [
+    {
+      "name": "TypeScript",
+      "edits": 3420
+    },
+    {
+      "name": "Markdown",
+      "edits": 1310
+    },
+    {
+      "name": "Python",
+      "edits": 990
+    },
+    {
+      "name": "CSS",
+      "edits": 540
+    },
+    {
+      "name": "Rust",
+      "edits": 210
+    }
+  ],
+  "models": [
+    {
+      "id": "claude-opus-5-5",
+      "label": "Opus 5.5",
+      "messages": 30120,
+      "outputTokens": 21400000,
+      "tokens": 2610000000,
+      "costUSD": 1240.5
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "label": "Sonnet 5.5",
+      "messages": 9870,
+      "outputTokens": 5100000,
+      "tokens": 702000000,
+      "costUSD": 141.2
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "label": "Haiku 5.5",
+      "messages": 1240,
+      "outputTokens": 380000,
+      "tokens": 21000000,
+      "costUSD": 0.9
+    }
+  ],
+  "tokens": {
+    "input": 1940000,
+    "output": 26880000,
+    "cacheRead": 3150000000,
+    "cacheWrite": 154180000,
+    "total": 3333000000
+  },
+  "cost": {
+    "estimatedUSD": 1382.6,
+    "loggedUSD": 164.3,
+    "sessionsWithLoggedCost": 44
+  },
+  "lines": {
+    "added": 118430,
+    "removed": 41270,
+    "loggedAdded": 12040,
+    "loggedRemoved": 4110
+  },
+  "longestSession": {
+    "hours": 6.8,
+    "date": "2026-03-14",
+    "project": "lighthouse-app"
+  },
+  "archetype": {
+    "id": "builder",
+    "name": "The Builder",
+    "blurb": "Less talk, more files. You measure a good day in diffs."
+  }
+}

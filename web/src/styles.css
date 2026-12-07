@@ -1,0 +1,301 @@
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+:root {
+  --ivory: #f4efe6;
+  --bisque: #e9dfcc;
+  --soot: #1b1814;
+  --clay: #d97757;
+  --kiln: #6e2a1a;
+  --ochre: #e7b04b;
+  --glaze: #a8c3c4;
+  --moss: #56603a;
+
+  --serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Geist Variable', system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  /* The story frame: 9:16, as large as the viewport allows. */
+  --frame-h: min(100dvh, calc(100vw * 16 / 9));
+  --frame-w: calc(var(--frame-h) * 9 / 16);
+  /* 1 unit = 1% of frame width, so type scales with the frame. */
+  --u: calc(var(--frame-w) / 100);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: #120f0c;
+  color: var(--soot);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.stage {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+
+.frame {
+  position: relative;
+  width: var(--frame-w);
+  height: var(--frame-h);
+  overflow: hidden;
+  background: var(--soot);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Phones: the story fills the whole screen, whatever its ratio. */
+@media (max-width: 699px) {
+  .frame {
+    width: 100vw;
+    height: 100dvh;
+    --u: 1vw;
+    --fh: 100dvh;
+  }
+}
+
+@media (min-width: 700px) {
+  .frame {
+    border-radius: calc(var(--u) * 3);
+    height: calc(var(--frame-h) - 48px);
+    width: calc((var(--frame-h) - 48px) * 9 / 16);
+    --u: calc((var(--frame-h) - 48px) * 9 / 16 / 100);
+    --fh: calc(var(--frame-h) - 48px);
+  }
+}
+
+/* Slides */
+.slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: calc(var(--u) * 16) calc(var(--u) * 8) calc(var(--u) * 10);
+  display: flex;
+  flex-direction: column;
+}
+
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .1  0 0 0 0 .08  0 0 0 0 .06  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.on-dark.grain::after {
+  mix-blend-mode: screen;
+  opacity: 0.08;
+}
+
+/* Type */
+.kicker {
+  font-family: var(--sans);
+  font-size: calc(var(--u) * 4.2);
+  font-weight: 500;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.headline {
+  font-family: var(--serif);
+  font-weight: 420;
+  font-variation-settings: 'opsz' 96, 'SOFT' 50, 'WONK' 0;
+  font-size: calc(var(--u) * 10.5);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.headline em {
+  font-style: italic;
+  font-variation-settings: 'opsz' 96, 'SOFT' 100, 'WONK' 1;
+}
+
+.giant {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: calc(var(--u) * 42);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  font-variant-numeric: lining-nums tabular-nums;
+  margin: 0;
+}
+
+.body {
+  font-size: calc(var(--u) * 4.3);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.aside {
+  font-family: var(--serif);
+  font-style: italic;
+  font-variation-settings: 'opsz' 24, 'SOFT' 100, 'WONK' 1;
+  font-size: calc(var(--u) * 5);
+  line-height: 1.2;
+}
+
+/* Story chrome */
+.progress {
+  position: absolute;
+  top: calc(var(--u) * 3.2);
+  left: calc(var(--u) * 4);
+  right: calc(var(--u) * 4);
+  display: flex;
+  gap: calc(var(--u) * 1.2);
+  z-index: 20;
+  pointer-events: none;
+}
+
+.progress span {
+  flex: 1;
+  height: max(3px, calc(var(--u) * 0.7));
+  border-radius: 99px;
+  background: color-mix(in srgb, currentColor 25%, transparent);
+  overflow: hidden;
+}
+
+.progress i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  transform-origin: left center;
+}
+
+.chrome {
+  position: absolute;
+  top: calc(var(--u) * 6);
+  left: calc(var(--u) * 4);
+  right: calc(var(--u) * 4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+  font-size: calc(var(--u) * 3.4);
+}
+
+.chrome .brand {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.6);
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.icon-btn {
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 99px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  cursor: pointer;
+}
+
+.icon-btn:focus-visible,
+.pill:focus-visible,
+.sr-only button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.sr-only:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.flood {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.pill {
+  border: 0;
+  border-radius: 99px;
+  padding: calc(var(--u) * 2.2) calc(var(--u) * 3.8);
+  font-size: calc(var(--u) * 3.4);
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--soot);
+  color: var(--ivory);
+}
+
+.pill.ghost {
+  background: transparent;
+  color: var(--soot);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.interactive {
+  position: relative;
+  z-index: 15;
+}
+
+.paused-hint {
+  position: absolute;
+  bottom: calc(var(--u) * 4);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: calc(var(--u) * 3.2);
+  z-index: 20;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* Skip buttons appear when reached with the keyboard. */
+.sr-only:focus-within {
+  position: absolute;
+  bottom: calc(var(--u) * 3);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: calc(var(--u) * 2);
+  z-index: 30;
+}
+
+.sr-only:focus-within button {
+  border: 0;
+  border-radius: 99px;
+  padding: calc(var(--u) * 1.6) calc(var(--u) * 3);
+  background: var(--soot);
+  color: var(--ivory);
+  font-size: calc(var(--u) * 3.2);
+}
