@@ -331,3 +331,135 @@ button {
 .giant.tokens-giant {
   font-size: calc(var(--u) * 34);
 }
+
+/* Exports: no controls on the saved images. */
+.export-frame .interactive,
+.export-frame .text-link {
+  display: none !important;
+}
+
+/* Share sheet */
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+  background: color-mix(in srgb, var(--soot) 40%, transparent);
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  max-height: 92%;
+  overflow-y: auto;
+  padding: calc(var(--u) * 5) calc(var(--u) * 6) calc(var(--u) * 6);
+  border-radius: calc(var(--u) * 5) calc(var(--u) * 5) 0 0;
+  background: var(--ivory);
+  color: var(--soot);
+  font-size: calc(var(--u) * 3.4);
+  user-select: text;
+}
+
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sheet h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 450;
+  font-variation-settings: 'opsz' 96, 'SOFT' 60;
+  font-size: calc(var(--u) * 7);
+  letter-spacing: -0.02em;
+}
+
+.sheet-close {
+  width: calc(var(--u) * 8);
+  height: calc(var(--u) * 8);
+  border: 0;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--soot) 8%, transparent);
+  font-size: calc(var(--u) * 5);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sheet-section {
+  margin-top: calc(var(--u) * 4);
+}
+
+.sheet h3 {
+  margin: 0 0 calc(var(--u) * 1);
+  font-size: calc(var(--u) * 3);
+  font-weight: 500;
+  opacity: 0.6;
+}
+
+.sheet-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: calc(var(--u) * 3);
+  width: 100%;
+  padding: calc(var(--u) * 2.2) 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--soot) 14%, transparent);
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sheet-row:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sheet-row:focus-visible,
+.sheet-close:focus-visible {
+  outline: 2px solid var(--clay);
+  outline-offset: 2px;
+}
+
+.sheet-title {
+  font-size: calc(var(--u) * 3.9);
+  font-weight: 500;
+}
+
+.sheet-note {
+  grid-column: 1;
+  font-size: calc(var(--u) * 3);
+  opacity: 0.65;
+  margin-top: calc(var(--u) * 0.4);
+}
+
+.sheet-status {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: calc(var(--u) * 3);
+  color: var(--kiln);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-hint,
+.sheet-foot {
+  margin: calc(var(--u) * 1.6) 0 0;
+  font-size: calc(var(--u) * 2.9);
+  line-height: 1.4;
+  opacity: 0.7;
+}
+
+.sheet-foot {
+  margin-top: calc(var(--u) * 4);
+}
+
+.sheet-foot .text-link {
+  font-size: inherit;
+  padding: 0;
+  opacity: 1;
+}
