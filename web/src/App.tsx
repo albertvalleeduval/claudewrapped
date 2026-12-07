@@ -90,7 +90,7 @@ export function App() {
         bg: 'var(--ochre)',
         fg: 'var(--soot)',
         duration: 11000,
-        label: `${stats.tokens.total} tokens. At API prices, at least ${Math.round(stats.cost.totalUSD)} dollars.`,
+        label: `${stats.tokens.total} tokens. At API prices, ${stats.cost.lowerBound ? 'at least' : 'about'} ${Math.round(stats.cost.totalUSD)} dollars.`,
         render: () => <Tokens stats={stats} />,
       },
       {

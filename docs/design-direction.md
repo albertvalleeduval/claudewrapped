@@ -75,7 +75,7 @@ We borrow the register, not the drawings. All illustrations are drawn from scrat
 
 8. **Butterfly**: wings whose veins fan out like the ember's rays; the wings beat slowly and stop when the story is paused. Used on the time and "how you work" screens, and sized to whatever free space a tall phone leaves (it disappears when there is no room).
 9. **Sprig**: a stem with one leaf per month, leaf size from that month's commits. Sits beside the commit count.
-10. **Paper stack and landmark**: the year's tokens printed as paperbacks and stacked next to a mountain or tower outline at true relative height.
+10. **Paper stack and landmark**: the year's tokens printed as paperbacks and stacked next to something of about the same height, at true relative height. The scale runs from a single paperback, a coffee mug, a person, a giraffe and a house, through a lighthouse, towers and mountains, up to airliners' cruising altitude, the edge of space and the International Space Station, and the drawing switches with it (`web/src/lib/paper.ts`, tested in `test/paper.test.mjs`).
 11. **Constellation**: the favourite tools as nodes joined by dotted curves, node size from use.
 12. **Dial**: a kiln knob drawn in ink, one band per thinking-effort level shaded by use, the needle on the share-weighted average. Used on the "how you drive Claude" screen, on a Moss ground.
 

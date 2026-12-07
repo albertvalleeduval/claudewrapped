@@ -50,11 +50,12 @@ npm run dev            # story with the invented demo data at http://127.0.0.1:5
 npm run parse          # writes your own stats to .local/stats.json (git-ignored)
                        # then open http://127.0.0.1:5173/?data=local
 npm run build          # type-check and build the web app into dist/web
+npm test               # unit tests (Node 22.18 or later)
 npm run screenshots    # with the dev server running; add -- --local for your data
 npm run demo           # regenerate the invented demo dataset
 ```
 
-`?slide=4` opens a given screen. Never commit anything from `.local/`.
+`?slide=4` opens a given screen; on the dev server `&tokens=2e6` previews the tokens screen for another token count. Never commit anything from `.local/`.
 
 The first mockup ("Kiln", five screens) is tagged `v0-kiln`. To look at it again:
 

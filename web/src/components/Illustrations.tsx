@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { useId } from 'react';
+import type { LandmarkKind } from '../lib/paper';
 
 /**
  * Original line illustrations in the spirit of warm, hand-drawn editorial
@@ -129,28 +130,143 @@ export function Sprig({ values, size, leaf = 'var(--moss)', line = 'var(--soot)'
   );
 }
 
-/** A stack of paper sheets next to a mountain outline: tokens, printed. */
-export function PaperStack({ ratio, size, tower = false, style }: { ratio: number; size: string; tower?: boolean; style?: React.CSSProperties }) {
+/** Ink outlines for the thing the stack is measured against, drawn 80 units tall (y 16 to 96). */
+function LandmarkGlyph({ kind }: { kind: LandmarkKind }) {
+  const line = { stroke: 'var(--soot)', strokeWidth: 1.4, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
+  const altitude = (
+    <path d="M0 16 L 80 16" {...line} strokeWidth={1.1} strokeDasharray="3 3" fill="none" />
+  );
+  switch (kind) {
+    case 'mug':
+      return (
+        <>
+          <path d="M60 40 C 80 40, 80 74, 60 74" fill="none" {...line} strokeWidth={5} />
+          <path d="M60 40 C 80 40, 80 74, 60 74" fill="none" stroke="var(--clay)" strokeWidth={2.4} strokeLinecap="round" />
+          <path d="M14 18 L 62 18 L 60 90 Q 59 96, 52 96 L 24 96 Q 17 96, 16 90 Z" fill="var(--clay)" {...line} />
+          <path d="M22 30 C 26 24, 30 36, 34 28" fill="none" {...line} strokeWidth={1} />
+        </>
+      );
+    case 'table':
+      return (
+        <>
+          <path d="M4 16 L 76 16 L 76 24 L 4 24 Z" fill="var(--clay)" {...line} />
+          <path d="M12 24 L 14 96 M68 24 L 66 96 M12 52 L 68 52" fill="none" {...line} strokeWidth={2.4} />
+        </>
+      );
+    case 'person':
+      return (
+        <>
+          <circle cx="40" cy="26" r="9" fill="var(--bisque)" {...line} />
+          <path d="M30 40 Q 40 34, 50 40 L 52 66 L 28 66 Z" fill="var(--clay)" {...line} />
+          <path d="M34 66 L 33 96 M46 66 L 47 96 M30 42 L 24 64 M50 42 L 56 64" fill="none" {...line} strokeWidth={2.2} />
+        </>
+      );
+    case 'giraffe':
+      return (
+        <>
+          <path d="M14 70 L 13 96 M22 72 L 22 96 M40 72 L 40 96 M48 70 L 49 96" fill="none" {...line} strokeWidth={2.2} />
+          <path d="M8 66 C 8 54, 20 52, 34 54 L 44 52 L 58 24 L 66 26 L 54 58 C 56 70, 50 74, 38 74 L 16 74 C 10 74, 8 70, 8 66 Z" fill="var(--ochre)" {...line} />
+          <path d="M56 26 C 58 16, 72 16, 74 22 C 74 26, 66 28, 62 28 Z" fill="var(--ochre)" {...line} />
+          <path d="M60 18 L 59 13 M64 17 L 64 12" fill="none" {...line} strokeWidth={1.2} />
+          {[
+            [18, 62],
+            [28, 66],
+            [36, 59],
+            [46, 64],
+            [54, 40],
+            [58, 32],
+          ].map(([x, y]) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r={2.6} fill="var(--kiln)" />
+          ))}
+        </>
+      );
+    case 'house':
+      return (
+        <>
+          <path d="M10 96 L 10 48 L 40 16 L 70 48 L 70 96 Z" fill="var(--bisque)" {...line} />
+          <path d="M6 52 L 40 16 L 74 52" fill="none" stroke="var(--clay)" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="32" y="72" width="14" height="24" fill="var(--clay)" {...line} />
+          <rect x="18" y="56" width="10" height="10" fill="var(--ivory)" {...line} />
+          <rect x="52" y="56" width="10" height="10" fill="var(--ivory)" {...line} />
+        </>
+      );
+    case 'lighthouse':
+      return (
+        <>
+          <path d="M28 96 L 33 32 L 47 32 L 52 96 Z" fill="var(--ivory)" {...line} />
+          <path d="M31 58 L 49 58 L 50 70 L 30 70 Z M29 84 L 51 84 L 52 96 L 28 96 Z M32 40 L 48 40 L 48.6 48 L 31.4 48 Z" fill="var(--clay)" {...line} />
+          <rect x="33" y="22" width="14" height="10" fill="var(--ochre)" {...line} />
+          <path d="M31 22 L 40 15 L 49 22 Z" fill="var(--kiln)" {...line} />
+        </>
+      );
+    case 'tower':
+      return <path d="M28 96 L 36 50 L 38 30 L 40 16 L 42 30 L 44 50 L 52 96 Z M32 72 L 48 72 M36 50 L 44 50" fill="var(--bisque)" {...line} />;
+    case 'mountain':
+      return (
+        <>
+          <path d="M-8 96 L 18 44 L 26 54 L 40 16 L 54 46 L 62 38 L 84 96 Z" fill="var(--bisque)" {...line} />
+          <path d="M33 34 L 40 16 L 47 32 L 43 30 L 40 34 L 36 31 Z" fill="var(--ivory)" stroke="var(--soot)" strokeWidth={1} strokeLinejoin="round" />
+        </>
+      );
+    case 'plane':
+      return (
+        <>
+          {altitude}
+          <path d="M10 22 C 24 21, 36 20, 46 17" fill="none" stroke="var(--ivory)" strokeWidth={2.4} strokeLinecap="round" />
+          <path d="M44 16 L 66 14 Q 72 14, 72 16 Q 72 18, 66 18 L 44 18 Z M54 15 L 50 6 L 55 6 L 61 15 Z M54 17 L 50 26 L 55 26 L 61 17 Z M45 16 L 42 10 L 46 10 L 49 16 Z" fill="var(--ivory)" {...line} strokeWidth={1.1} />
+          <path d="M6 80 C 6 72, 16 70, 20 74 C 22 66, 36 66, 38 74 C 44 70, 52 74, 50 80 Z" fill="var(--ivory)" {...line} />
+        </>
+      );
+    case 'space':
+      return (
+        <>
+          <path d="M0 16 C 14 12, 26 20, 40 16 S 66 12, 80 16" fill="none" {...line} strokeWidth={1.1} strokeDasharray="3 3" />
+          {[
+            [12, 6],
+            [34, 4],
+            [58, 8],
+            [70, 2],
+            [22, 34],
+            [64, 40],
+          ].map(([x, y]) => (
+            <path key={`${x}-${y}`} d={`M${x} ${y - 3} L ${x} ${y + 3} M${x - 3} ${y} L ${x + 3} ${y}`} {...line} strokeWidth={1} />
+          ))}
+          <path d="M-6 96 Q 40 76, 86 96 Z" fill="var(--glaze)" {...line} />
+        </>
+      );
+    case 'station':
+      return (
+        <>
+          {altitude}
+          <rect x="34" y="11" width="12" height="10" rx="2" fill="var(--ivory)" {...line} strokeWidth={1.1} />
+          <path d="M14 9 L 30 9 L 30 23 L 14 23 Z M50 9 L 66 9 L 66 23 L 50 23 Z" fill="var(--ochre)" {...line} strokeWidth={1.1} />
+          <path d="M30 16 L 34 16 M46 16 L 50 16 M22 9 L 22 23 M58 9 L 58 23" fill="none" {...line} strokeWidth={1} />
+          <path d="M-6 96 Q 40 76, 86 96 Z" fill="var(--glaze)" {...line} />
+        </>
+      );
+    default:
+      return null;
+  }
+}
+
+/** A stack of paper next to something of about the same height: tokens, printed. */
+export function PaperStack({ ratio, kind, books = 1, size, style }: { ratio: number; kind: LandmarkKind; books?: number; size: string; style?: React.CSSProperties }) {
   const reduced = useReducedMotion();
   const f = useId().replace(/:/g, '');
-  // ratio = stack height / mountain height, drawn between 0.15 and 1.15 of the frame.
-  const h = Math.max(0.15, Math.min(1.15, ratio)) * 80;
-  const sheets = 16;
+  const onlyBooks = kind === 'books';
+  // ratio = stack height / landmark height, drawn between 0.15 and 1.15 of the landmark.
+  const h = onlyBooks ? Math.min(8, Math.max(1, books)) * 9 : Math.max(0.15, Math.min(1.15, ratio)) * 80;
+  const sheets = onlyBooks ? Math.min(8, Math.max(1, books)) : 16;
+  const x = onlyBooks ? 38 : 86;
+  const w = onlyBooks ? 44 : 24;
   return (
     <svg viewBox="0 0 120 100" style={{ width: size, height: `calc(${size} * 100 / 120)`, overflow: 'visible', ...style }} aria-hidden="true">
       <defs>
         <Wobble id={f} />
       </defs>
       <g filter={`url(#${f})`}>
-        {tower ? (
-          <path d="M40 96 L 46 50 L 48 30 L 50 16 L 52 30 L 54 50 L 60 96 Z M44 70 L 56 70 M46 50 L 54 50" fill="var(--bisque)" stroke="var(--soot)" strokeWidth={1.4} strokeLinejoin="round" />
-        ) : (
-          <>
-            <path d="M2 96 L 30 40 L 38 50 L 52 16 L 66 44 L 74 36 L 104 96 Z" fill="var(--bisque)" stroke="var(--soot)" strokeWidth={1.4} strokeLinejoin="round" />
-            <path d="M45 33 L 52 16 L 59 31 L 55 29 L 52 33 L 48 30 Z" fill="var(--ivory)" stroke="var(--soot)" strokeWidth={1} strokeLinejoin="round" />
-          </>
-        )}
-        <path d="M0 96 L 120 96" stroke="var(--soot)" strokeWidth={1.4} {...ink} />
+        <LandmarkGlyph kind={kind} />
+        <path d="M-4 96 L 124 96" stroke="var(--soot)" strokeWidth={1.4} {...ink} />
         {Array.from({ length: sheets }, (_, i) => {
           const y = 96 - ((i + 1) / sheets) * h;
           const skew = (i % 3) - 1;
@@ -161,7 +277,7 @@ export function PaperStack({ ratio, size, tower = false, style }: { ratio: numbe
               animate={{ opacity: 1, translateY: 0 }}
               transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.6 + i * 0.06 }}
             >
-              <rect x={86 + skew} y={y} width={24} height={h / sheets - 0.6} rx={0.8} fill={i % 2 ? 'var(--ivory)' : 'var(--bisque)'} stroke="var(--soot)" strokeWidth={0.8} />
+              <rect x={x + skew * (onlyBooks ? 2 : 1)} y={y} width={w} height={h / sheets - 0.6} rx={0.8} fill={onlyBooks ? (i % 2 ? 'var(--clay)' : 'var(--kiln)') : i % 2 ? 'var(--ivory)' : 'var(--bisque)'} stroke="var(--soot)" strokeWidth={0.8} />
             </motion.g>
           );
         })}

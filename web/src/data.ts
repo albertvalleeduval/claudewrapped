@@ -16,11 +16,23 @@ export function dataSourceFromUrl(): DataSource {
  * api: served by the CLI on 127.0.0.1.
  */
 export async function loadStats(source: DataSource): Promise<Stats> {
-  if (source === 'demo') return demo as Stats;
+  if (source === 'demo') return devOverrides(structuredClone(demo) as Stats);
   const url = source === 'local' ? '/__local/stats.json' : '/api/stats';
   const res = await fetch(url, { cache: 'no-store' });
   if (!res.ok) throw new Error(await res.text());
-  return (await res.json()) as Stats;
+  return devOverrides((await res.json()) as Stats);
+}
+
+/** Dev server only: `&tokens=2e6` previews the tokens screen for another token count. */
+function devOverrides(stats: Stats): Stats {
+  if (!import.meta.env.DEV) return stats;
+  const tokens = Number(new URLSearchParams(window.location.search).get('tokens'));
+  if (tokens > 0) {
+    const k = tokens / (stats.tokens.total || 1);
+    stats.tokens = { ...stats.tokens, total: tokens };
+    stats.cost = { ...stats.cost, totalUSD: stats.cost.totalUSD * k };
+  }
+  return stats;
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
