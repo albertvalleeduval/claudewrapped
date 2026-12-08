@@ -3,7 +3,8 @@ import { CountUp } from '../components/CountUp';
 import { Filler } from '../components/Filler';
 import { Butterfly } from '../components/Illustrations';
 import { Reveal } from '../components/Reveal';
-import { duration, fmt, shortDate } from '../data';
+import { fmt, shortDate } from '../data';
+import { duration } from '../lib/format';
 import type { Stats } from '../types';
 
 export function Time({ stats, paused }: { stats: Stats; paused: boolean }) {

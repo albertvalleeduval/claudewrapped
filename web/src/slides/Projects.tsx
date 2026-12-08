@@ -3,7 +3,8 @@ import { useReducedMotion } from '../lib/still';
 import { Num } from '../components/Charts';
 import { Sprig } from '../components/Illustrations';
 import { Reveal } from '../components/Reveal';
-import { WEEKDAYS, duration, fmt, monthName } from '../data';
+import { WEEKDAYS, fmt, monthName } from '../data';
+import { duration } from '../lib/format';
 import type { Stats } from '../types';
 
 const SLAB_COLORS = ['var(--clay)', 'var(--ochre)', 'var(--glaze)', 'var(--moss)', 'var(--kiln)'];
