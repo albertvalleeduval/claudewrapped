@@ -136,6 +136,11 @@ function writeJson(file, data) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  if (args.error) {
+    log(`${args.error}\nRun claude-yearbook --help to see the options.`);
+    process.exitCode = 1;
+    return;
+  }
   if (args.version) {
     console.log(VERSION);
     return;
