@@ -1,6 +1,6 @@
 {
   "name": "claude-yearbook",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "An unofficial, Wrapped-style year in review for Claude Code. Reads your local logs, computes everything on your machine and plays it back as a story in your browser. Not affiliated with Anthropic.",
   "keywords": [
     "claude",
