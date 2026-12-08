@@ -36,11 +36,19 @@ export function createServer(stats, webDir) {
   });
 }
 
-export function openBrowser(url) {
-  const cmd = process.platform === 'win32' ? 'cmd' : process.platform === 'darwin' ? 'open' : 'xdg-open';
-  const args = process.platform === 'win32' ? ['/c', 'start', '', url] : [url];
+/** The platform's "open this URL" command, as argv. */
+function opener(url) {
+  if (process.platform === 'win32') return ['cmd', ['/c', 'start', '', url]];
+  return [process.platform === 'darwin' ? 'open' : 'xdg-open', [url]];
+}
+
+export function openBrowser(url, [cmd, args] = opener(url)) {
   try {
-    spawn(cmd, args, { stdio: 'ignore', detached: true }).unref();
+    const child = spawn(cmd, args, { stdio: 'ignore', detached: true });
+    // A missing opener (xdg-open in WSL, a container or over SSH) fails
+    // asynchronously; without a listener that error would crash the CLI.
+    child.on('error', () => {});
+    child.unref();
   } catch {
     /* the link is printed anyway */
   }
