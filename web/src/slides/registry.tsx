@@ -55,7 +55,7 @@ export function buildSlides(stats: Stats, o: SlideOptions): SlideDef[] {
       label: `You peak at ${hourLabel(peak)}. ${stats.activity.nightOwlPct} percent of your activity is after 10 pm.`,
       render: () => <Clock stats={stats} />,
     },
-    {
+    (!!top || !!stats.commits) && {
       id: 'projects',
       bg: 'var(--ivory)',
       fg: 'var(--soot)',
