@@ -46,7 +46,7 @@ export function Butterfly({
     <motion.g
       style={{ originX: '50px', originY: '50px', transformBox: 'view-box' }}
       animate={flap ? { scaleX: mirror ? [-1, -0.55, -1] : [1, 0.55, 1] } : { scaleX: mirror ? -1 : 1 }}
-      transition={flap ? { duration: 2.6, repeat: Infinity, ease: 'easeInOut' } : undefined}
+      transition={flap ? { duration: 2.6, repeat: Infinity, ease: 'easeInOut' } : { duration: 0 }}
     >
       <path d={upper} fill={wing} stroke={line} strokeWidth={1.6} {...{ strokeLinejoin: 'round' }} />
       <path d={lower} fill={wing2} stroke={line} strokeWidth={1.6} {...{ strokeLinejoin: 'round' }} />
