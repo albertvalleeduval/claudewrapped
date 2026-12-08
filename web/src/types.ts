@@ -22,6 +22,8 @@ export interface Stats {
   };
   totals: {
     hours: number;
+    /** False when the year is known only from a stats cache and no logged session gives a pace. */
+    hoursKnown?: boolean;
     hoursMeasured: number;
     claudeWorkingHours: number;
     sessions: number;

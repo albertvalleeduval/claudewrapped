@@ -10,3 +10,9 @@ export function duration(hours: number) {
   const h = Math.round(hours);
   return { n: h, short: 'h', long: h === 1 ? 'hour' : 'hours' };
 }
+
+/** Time spent with Claude, or active days when the hours are unknown. */
+export function timeSpent(t: { hours: number; activeDays: number; hoursKnown?: boolean }) {
+  if (t.hoursKnown === false) return { n: t.activeDays, short: t.activeDays === 1 ? 'day' : 'days', long: t.activeDays === 1 ? 'day' : 'days' };
+  return duration(t.hours);
+}

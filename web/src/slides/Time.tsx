@@ -4,18 +4,18 @@ import { Filler } from '../components/Filler';
 import { Butterfly } from '../components/Illustrations';
 import { Reveal } from '../components/Reveal';
 import { fmt, shortDate } from '../data';
-import { duration } from '../lib/format';
+import { duration, timeSpent } from '../lib/format';
 import type { Stats } from '../types';
 
 export function Time({ stats, paused }: { stats: Stats; paused: boolean }) {
   const t = stats.totals;
-  const total = duration(t.hours);
+  const total = timeSpent(t);
   const year = stats.year === 'all' ? new Date(stats.generatedAt).getFullYear() : stats.year;
   const values = Object.fromEntries(stats.daily.map((d) => [d.date, d.messages]));
   const ledger: [string, React.ReactNode][] = [
     ['Active days', <Num key="a" n={fmt(t.activeDays)} />],
     ['Longest streak', <Num key="s" n={fmt(t.longestStreak.days)} unit={t.longestStreak.days === 1 ? 'day' : 'days in a row'} />],
-    ['Best day', t.bestDay ? <span key="b">{shortDate(t.bestDay.date)} <span style={{ opacity: 0.7 }}>· {duration(t.bestDay.hours).n} {duration(t.bestDay.hours).short}</span></span> : '–'],
+    ['Best day', t.bestDay ? <span key="b">{shortDate(t.bestDay.date)}{t.hoursKnown !== false && <span style={{ opacity: 0.7 }}> · {duration(t.bestDay.hours).n} {duration(t.bestDay.hours).short}</span>}</span> : '–'],
   ];
   return (
     <>

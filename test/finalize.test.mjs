@@ -78,3 +78,27 @@ test('a session across New Year is split between the two years', () => {
   assert.equal(y2026.totals.sessions, 0);
   assert.equal(y2026.projects[0].hours, 0.3);
 });
+
+/** A stats cache for one source: [date, messages] per day. */
+const cache = (days, source = 'laptop/default') => ({
+  source,
+  lastComputedDate: days[days.length - 1][0],
+  firstSessionDate: days[0][0] + 'T09:00:00.000Z',
+  dailyActivity: days.map(([date, messageCount]) => ({ date, messageCount, sessionCount: 1 })),
+  dailyModelTokens: [],
+  modelUsage: {},
+});
+
+test('a year known only from the stats cache takes its pace from other years', () => {
+  // Logged in 2026: 100 messages in one hour. The 2025 cache has 2,000 messages: about 20 hours.
+  const s = session('later', [['2026-03-02T10', 100, HOUR, 1]]);
+  const stats = finalize(partialOf([s], { caches: [cache([['2025-06-01', 1000], ['2025-06-02', 1000]])] }), { year: 2025, now });
+  assert.equal(stats.totals.hours, 20);
+  assert.notEqual(stats.totals.hoursKnown, false);
+});
+
+test('with no logged session at all, hours are marked unknown instead of zero', () => {
+  const stats = finalize(partialOf([], { caches: [cache([['2025-06-01', 1000], ['2025-06-02', 1000]])] }), { year: 2025, now });
+  assert.equal(stats.totals.hoursKnown, false);
+  assert.equal(stats.totals.activeDays, 2);
+});

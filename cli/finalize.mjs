@@ -209,7 +209,19 @@ export function finalize(partial, opts) {
   }
 
   // Stats caches fill the days their own source no longer has logs for.
-  const msPerMessage = totals.logMessages ? totals.logMs / totals.logMessages : 0;
+  // Days known only from a stats cache get the pace of the logged sessions of
+  // the year, or of all logged sessions when the year has none. With no
+  // logged session at all there is no basis, and hours are left unknown.
+  let msPerMessage = totals.logMessages ? totals.logMs / totals.logMessages : 0;
+  if (!msPerMessage) {
+    let ms = 0;
+    let n = 0;
+    for (const s of Object.values(partial.sessions)) {
+      ms += s.engagedMs;
+      n += Object.values(s.messages).reduce((a, b) => a + b, 0);
+    }
+    msPerMessage = n ? ms / n : 0;
+  }
   let cacheMessages = 0;
   let cacheSessions = 0;
   const cacheRanges = [];
@@ -376,6 +388,7 @@ export function finalize(partial, opts) {
     },
     totals: {
       hours: round1(hours),
+      hoursKnown: msPerMessage > 0 || cacheMessages === 0,
       hoursMeasured: round1(totals.logMs / 36e5),
       claudeWorkingHours: round1(totals.turnMs / 36e5),
       sessions: totals.sessions + cacheSessions,

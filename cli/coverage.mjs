@@ -14,7 +14,8 @@ export function coverageReport(stats) {
     lines.push(`  ${s.label}: ${what}, ${shortDate(s.from)} to ${shortDate(s.to)}`);
   }
   for (const g of c.gaps) lines.push(`  missing: ${shortDate(g.from)} to ${shortDate(g.to)} (${g.days} days with no data)`);
-  if (c.hoursEstimated) lines.push('  Hours on days known only from the stats cache are estimated from your average pace.');
+  if (stats.totals.hoursKnown === false) lines.push('  No session log gives a pace for the days known only from the stats cache, so hours are left out.');
+  else if (c.hoursEstimated) lines.push('  Hours on days known only from the stats cache are estimated from your average pace.');
   if (stats.cost.lowerBound) lines.push('  History is incomplete, so token and cost totals are lower bounds.');
   if (c.cleanupTip) {
     lines.push(
