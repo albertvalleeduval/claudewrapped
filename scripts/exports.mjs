@@ -43,7 +43,7 @@ for (const label of ['LinkedIn carousel', 'Instagram story', 'Instagram feed', '
   if (label === 'LinkedIn carousel') await page.screenshot({ path: path.join(outDir, 'sheet-saved-390x844.png') });
 }
 
-await sheet.getByRole('button', { name: /^Copy the square card/ }).click();
+await sheet.getByRole('button', { name: /^Copy the 4:5 card/ }).click();
 await page.waitForFunction(() => /Copied|Failed/.test(document.querySelector('[role=dialog]')?.textContent || ''), null, { timeout: 60000 });
 const copied = await page.evaluate(async () => {
   const items = await navigator.clipboard.read();

@@ -134,13 +134,13 @@ export function ShareSheet({ stats, hideNames, onToggleNames, onClose }: { stats
     {
       id: 'copy',
       label: 'Copy image',
-      title: 'Copy the square card to the clipboard',
+      title: 'Copy the 4:5 card (1080 × 1350) to the clipboard: fits a LinkedIn or Instagram post',
       tile: 'var(--bisque)',
       icon: <CopyIcon />,
       act: () =>
         run('copy', async (job) => {
           // The clipboard write starts inside the click; the image follows when drawn.
-          await navigator.clipboard.write([new ClipboardItem({ 'image/png': cardImage(job, 'square') })]);
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': cardImage(job, 'portrait') })]);
           return 'Copied';
         }),
     },
