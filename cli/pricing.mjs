@@ -51,7 +51,9 @@ export function priceFor(model) {
 
 /** Turns "claude-opus-5-5" or "claude-sonnet-4-5-20250929" into "Opus 5.5" / "Sonnet 4.5". */
 export function modelLabel(model) {
-  const m = /^claude-(?:(\d)-(?:(\d)-)?)?([a-z]+)(?:-(\d+))?(?:-(\d{1,2}))?(?:-\d{8})?/.exec(model || '');
+  // Version parts are one or two digits not followed by another digit, so the
+  // date in "claude-opus-4-20250514" is never read as a minor version.
+  const m = /^claude-(?:(\d)-(?:(\d)-)?)?([a-z]+)(?:-(\d{1,2})(?!\d))?(?:-(\d{1,2})(?!\d))?/.exec(model || '');
   if (!m) return model || 'Unknown';
   const family = m[3].charAt(0).toUpperCase() + m[3].slice(1);
   if (m[1]) return `${family} ${m[1]}${m[2] ? '.' + m[2] : ''}`;
