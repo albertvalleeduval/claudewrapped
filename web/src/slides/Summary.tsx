@@ -62,9 +62,10 @@ export function ShareCard({ stats, hideNames, format, exporting = false }: { sta
         <span style={{ fontSize: cu(3.4), fontWeight: 500 }}>{stats.year === 'all' ? 'All time' : year} with Claude</span>
         <ClaudeMark size={cu(6.4)} />
       </div>
+      <p style={{ margin: `${square ? cu(2.5) : cu(3.5)} 0 0`, fontSize: cu(3), fontWeight: 500, color: 'var(--kiln)' }}>Your Claude archetype</p>
       <p
         style={{
-          margin: `${square ? cu(3) : cu(4)} 0 0`,
+          margin: `${cu(0.8)} 0 0`,
           fontFamily: 'var(--serif)',
           fontVariationSettings: "'opsz' 144, 'SOFT' 100, 'WONK' 1",
           fontStyle: 'italic',
