@@ -40,6 +40,8 @@ const isHome = (p) => normPath(p) === normPath(HOME);
 const inc = (obj, key, by = 1) => {
   obj[key] = (obj[key] || 0) + by;
 };
+/** A count or amount read from a log: anything but a plausible non-negative number counts as 0. */
+const num = (v) => (Number.isFinite(v) && v > 0 && v < 1e9 ? v : 0);
 const lineCount = (s) => (typeof s === 'string' && s.length ? s.split('\n').length : 0);
 /** UTC hour bucket, e.g. "2026-11-04T14". */
 const hourKey = (t) => new Date(t).toISOString().slice(0, 13);
@@ -176,7 +178,7 @@ export async function collectDir(dir, source, onProgress) {
   const sessions = {};
   const seenMsg = new Set();
   const seenTool = new Set();
-  const stats = { files: files.length, lines: 0, badLines: 0, subagentFiles: 0 };
+  const stats = { files: files.length, lines: 0, badLines: 0, badFiles: 0, subagentFiles: 0 };
   const get = (id) => (sessions[id] ||= newSession(id, source));
 
   let done = 0;
@@ -184,144 +186,149 @@ export async function collectDir(dir, source, onProgress) {
     const isSubagentFile = /[\\/]subagents[\\/]/.test(file);
     let countedSubagent = false;
     if (isSubagentFile) stats.subagentFiles++;
-    const rl = readline.createInterface({ input: fs.createReadStream(file, { encoding: 'utf8' }), crlfDelay: Infinity });
-    for await (const line of rl) {
-      stats.lines++;
-      if (!line) continue;
-      const head = HEAD_TYPE.exec(line.slice(0, 64));
-      if (head && SKIP_TYPES.has(head[1])) continue;
-      let r;
-      try {
-        r = JSON.parse(line);
-      } catch {
-        stats.badLines++;
-        continue;
-      }
-      if (!r || typeof r !== 'object' || !r.sessionId) continue;
-      const type = r.type;
-      const s = get(r.sessionId);
-      if (isSubagentFile && !countedSubagent) {
-        s.subagents++;
-        countedSubagent = true;
-      }
-
-      if (type === 'cost-state') {
-        // Cumulative per session: keep the largest snapshot.
-        if (!s.logged || (r.totalCostUSD || 0) >= s.logged.costUSD) {
-          s.logged = { costUSD: r.totalCostUSD || 0, linesAdded: r.totalLinesAdded || 0, linesRemoved: r.totalLinesRemoved || 0 };
+    // One unreadable or vanished file never aborts the run.
+    try {
+      const rl = readline.createInterface({ input: fs.createReadStream(file, { encoding: 'utf8' }), crlfDelay: Infinity });
+      for await (const line of rl) {
+        stats.lines++;
+        if (!line) continue;
+        const head = HEAD_TYPE.exec(line.slice(0, 64));
+        if (head && SKIP_TYPES.has(head[1])) continue;
+        let r;
+        try {
+          r = JSON.parse(line);
+        } catch {
+          stats.badLines++;
+          continue;
         }
-        continue;
-      }
-      if (type === 'permission-mode' && r.permissionMode) {
-        inc(s.permissionModes, r.permissionMode);
-        continue;
-      }
-      if (type === 'system' && r.subtype === 'turn_duration' && typeof r.durationMs === 'number') {
-        s.turnMs += r.durationMs;
-        continue;
-      }
-      if (type !== 'user' && type !== 'assistant') continue;
-
-      const t = Date.parse(r.timestamp);
-      if (!Number.isFinite(t)) continue;
-      const sidechain = isSubagentFile || r.isSidechain === true;
-      const hk = hourKey(t);
-      // "messages" counts every user/assistant record, like stats-cache.json does.
-      inc(s.messages, hk);
-      if (!sidechain) {
-        s.times.push(t);
-        if (!s.cwd && r.cwd) s.cwd = r.cwd;
-      }
-
-      if (type === 'assistant') {
-        const m = r.message || {};
-        const model = m.model;
-        const msgId = m.id || r.uuid;
-        const firstSight = msgId && !seenMsg.has(msgId);
-        if (firstSight) seenMsg.add(msgId);
-        if (firstSight && model && model !== '<synthetic>') {
-          const u = m.usage || {};
-          const cw = u.cache_creation || {};
-          const w1h = cw.ephemeral_1h_input_tokens || 0;
-          const w5m = cw.ephemeral_5m_input_tokens ?? Math.max(0, (u.cache_creation_input_tokens || 0) - w1h);
-          const fast = u.speed === 'fast';
-          const tok = {
-            input: u.input_tokens || 0,
-            output: u.output_tokens || 0,
-            cacheRead: u.cache_read_input_tokens || 0,
-            cacheWrite5m: w5m,
-            cacheWrite1h: w1h,
-            webSearches: u.server_tool_use?.web_search_requests || 0,
-            fast,
-            usOnly: u.inference_geo === 'us',
-          };
-          const cost = messageCost(model, tok) ?? 0;
-          const mu = (s.usage[model] ||= { messages: 0, input: 0, output: 0, cacheRead: 0, cacheWrite5m: 0, cacheWrite1h: 0, webSearches: 0, fast: 0, costUSD: 0 });
-          mu.messages++;
-          for (const k of ['input', 'output', 'cacheRead', 'cacheWrite5m', 'cacheWrite1h', 'webSearches']) mu[k] += tok[k];
-          if (fast) mu.fast++;
-          mu.costUSD += cost;
-          inc(s.costByDay, hk.slice(0, 10), cost);
-          if (r.effort) inc(s.effort, String(r.effort));
+        if (!r || typeof r !== 'object' || !r.sessionId) continue;
+        const type = r.type;
+        const s = get(r.sessionId);
+        if (isSubagentFile && !countedSubagent) {
+          s.subagents++;
+          countedSubagent = true;
         }
-        for (const b of Array.isArray(m.content) ? m.content : []) {
-          if (b?.type === 'tool_use') {
-            if (b.id && seenTool.has(b.id)) continue;
-            if (b.id) seenTool.add(b.id);
-            const name = String(b.name || 'unknown');
-            inc(s.tools, name);
-            inc(s.toolHours, hk);
-            const input = b.input || {};
-            const touchedPath = input.file_path || input.notebook_path;
-            if (typeof touchedPath === 'string' && path.isAbsolute(touchedPath)) {
-              const root = gitRoot(touchedPath);
-              if (root) inc(s.touched, root);
-            }
-            if (name === 'Skill' && input.skill) inc(s.skills, String(input.skill));
-            if (EDIT_TOOLS.has(name)) {
-              const fp = input.file_path || input.notebook_path || input.path;
-              if (typeof fp === 'string') {
-                const base = fp.split(/[\\/]/).pop() || '';
-                const ext = base.includes('.') ? base.split('.').pop().toLowerCase() : '';
-                if (ext) inc(s.exts, ext);
+
+        if (type === 'cost-state') {
+          // Cumulative per session: keep the largest snapshot.
+          if (!s.logged || num(r.totalCostUSD) >= s.logged.costUSD) {
+            s.logged = { costUSD: num(r.totalCostUSD), linesAdded: num(r.totalLinesAdded), linesRemoved: num(r.totalLinesRemoved) };
+          }
+          continue;
+        }
+        if (type === 'permission-mode' && r.permissionMode) {
+          inc(s.permissionModes, r.permissionMode);
+          continue;
+        }
+        if (type === 'system' && r.subtype === 'turn_duration' && typeof r.durationMs === 'number') {
+          s.turnMs += num(r.durationMs);
+          continue;
+        }
+        if (type !== 'user' && type !== 'assistant') continue;
+
+        const t = typeof r.timestamp === 'string' ? Date.parse(r.timestamp) : NaN;
+        if (!Number.isFinite(t)) continue;
+        const sidechain = isSubagentFile || r.isSidechain === true;
+        const hk = hourKey(t);
+        // "messages" counts every user/assistant record, like stats-cache.json does.
+        inc(s.messages, hk);
+        if (!sidechain) {
+          s.times.push(t);
+          if (!s.cwd && typeof r.cwd === 'string' && r.cwd) s.cwd = r.cwd;
+        }
+
+        if (type === 'assistant') {
+          const m = r.message || {};
+          const model = m.model;
+          const msgId = m.id || r.uuid;
+          const firstSight = msgId && !seenMsg.has(msgId);
+          if (firstSight) seenMsg.add(msgId);
+          if (firstSight && model && model !== '<synthetic>') {
+            const u = m.usage && typeof m.usage === 'object' ? m.usage : {};
+            const cw = u.cache_creation && typeof u.cache_creation === 'object' ? u.cache_creation : {};
+            const w1h = num(cw.ephemeral_1h_input_tokens);
+            const w5m = cw.ephemeral_5m_input_tokens != null ? num(cw.ephemeral_5m_input_tokens) : Math.max(0, num(u.cache_creation_input_tokens) - w1h);
+            const fast = u.speed === 'fast';
+            const tok = {
+              input: num(u.input_tokens),
+              output: num(u.output_tokens),
+              cacheRead: num(u.cache_read_input_tokens),
+              cacheWrite5m: w5m,
+              cacheWrite1h: w1h,
+              webSearches: num(u.server_tool_use?.web_search_requests),
+              fast,
+              usOnly: u.inference_geo === 'us',
+            };
+            const cost = messageCost(model, tok) ?? 0;
+            const mu = (s.usage[model] ||= { messages: 0, input: 0, output: 0, cacheRead: 0, cacheWrite5m: 0, cacheWrite1h: 0, webSearches: 0, fast: 0, costUSD: 0 });
+            mu.messages++;
+            for (const k of ['input', 'output', 'cacheRead', 'cacheWrite5m', 'cacheWrite1h', 'webSearches']) mu[k] += tok[k];
+            if (fast) mu.fast++;
+            mu.costUSD += cost;
+            inc(s.costByDay, hk.slice(0, 10), cost);
+            if (r.effort) inc(s.effort, String(r.effort));
+          }
+          for (const b of Array.isArray(m.content) ? m.content : []) {
+            if (b?.type === 'tool_use') {
+              if (b.id && seenTool.has(b.id)) continue;
+              if (b.id) seenTool.add(b.id);
+              const name = String(b.name || 'unknown');
+              inc(s.tools, name);
+              inc(s.toolHours, hk);
+              const input = b.input || {};
+              const touchedPath = input.file_path || input.notebook_path;
+              if (typeof touchedPath === 'string' && path.isAbsolute(touchedPath)) {
+                const root = gitRoot(touchedPath);
+                if (root) inc(s.touched, root);
               }
-              if (name === 'Write') s.linesAdded += lineCount(input.content);
-              else if (name === 'Edit') {
-                s.linesAdded += lineCount(input.new_string);
-                s.linesRemoved += lineCount(input.old_string);
-              } else if (name === 'MultiEdit' && Array.isArray(input.edits)) {
-                for (const e of input.edits) {
-                  s.linesAdded += lineCount(e?.new_string);
-                  s.linesRemoved += lineCount(e?.old_string);
+              if (name === 'Skill' && input.skill) inc(s.skills, String(input.skill));
+              if (EDIT_TOOLS.has(name)) {
+                const fp = input.file_path || input.notebook_path || input.path;
+                if (typeof fp === 'string') {
+                  const base = fp.split(/[\\/]/).pop() || '';
+                  const ext = base.includes('.') ? base.split('.').pop().toLowerCase() : '';
+                  if (ext) inc(s.exts, ext);
+                }
+                if (name === 'Write') s.linesAdded += lineCount(input.content);
+                else if (name === 'Edit') {
+                  s.linesAdded += lineCount(input.new_string);
+                  s.linesRemoved += lineCount(input.old_string);
+                } else if (name === 'MultiEdit' && Array.isArray(input.edits)) {
+                  for (const e of input.edits) {
+                    s.linesAdded += lineCount(e?.new_string);
+                    s.linesRemoved += lineCount(e?.old_string);
+                  }
                 }
               }
+            } else if (b?.type === 'text' && typeof b.text === 'string') {
+              const hits = b.text.match(ABSOLUTELY_RIGHT);
+              if (hits) s.absolutelyRight += hits.length;
             }
-          } else if (b?.type === 'text' && typeof b.text === 'string') {
-            const hits = b.text.match(ABSOLUTELY_RIGHT);
-            if (hits) s.absolutelyRight += hits.length;
           }
+          continue;
         }
-        continue;
-      }
 
-      // type === 'user'
-      if (sidechain || r.isMeta || r.toolUseResult) continue;
-      if (r.permissionMode) inc(s.permissionModes, r.permissionMode);
-      const kind = r.origin?.kind;
-      if (kind && kind !== 'human') continue;
-      const text = userText(r.message);
-      if (text == null) continue;
-      if (text.startsWith('[Request interrupted')) {
-        s.interruptions++;
-        continue;
+        // type === 'user'
+        if (sidechain || r.isMeta || r.toolUseResult) continue;
+        if (r.permissionMode) inc(s.permissionModes, r.permissionMode);
+        const kind = r.origin?.kind;
+        if (kind && kind !== 'human') continue;
+        const text = userText(r.message);
+        if (text == null) continue;
+        if (text.startsWith('[Request interrupted')) {
+          s.interruptions++;
+          continue;
+        }
+        const cmd = /<command-name>\s*\/?([^<\s]+)\s*<\/command-name>/.exec(text);
+        if (cmd) {
+          inc(s.slash, '/' + cmd[1]);
+          continue;
+        }
+        if (/^\s*<(task-notification|local-command|system-reminder|bash-)/.test(text)) continue;
+        s.prompts++;
       }
-      const cmd = /<command-name>\s*\/?([^<\s]+)\s*<\/command-name>/.exec(text);
-      if (cmd) {
-        inc(s.slash, '/' + cmd[1]);
-        continue;
-      }
-      if (/^\s*<(task-notification|local-command|system-reminder|bash-)/.test(text)) continue;
-      s.prompts++;
+    } catch {
+      stats.badFiles++;
     }
     done++;
     onProgress?.(done, files.length);

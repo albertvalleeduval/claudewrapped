@@ -66,7 +66,7 @@ async function collectLocal(args) {
     const started = Date.now();
     const { sessions, stats } = await collectDir(dir, label, progress);
     if (progress) process.stderr.write('\n');
-    log(`${label}: ${plural(Object.keys(sessions).length, 'session')} from ${stats.files} files in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+    log(`${label}: ${plural(Object.keys(sessions).length, 'session')} from ${stats.files} files${stats.badFiles ? ` (${stats.badFiles} unreadable, skipped)` : ''} in ${((Date.now() - started) / 1000).toFixed(1)} s`);
     Object.assign(partial.sessions, sessions);
     partial.sources.push({ label, ...stats, cleanupPeriodDays: readCleanupDays(dir) });
     const cache = readStatsCache(dir, label);
