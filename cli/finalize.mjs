@@ -119,11 +119,11 @@ export function finalize(partial, opts) {
   let longest = null;
 
   for (const s of Object.values(partial.sessions)) {
-    const start = new Date(s.start);
-    if (!inYear(start)) continue;
     let msgs = 0;
+    let allMsgs = 0;
     for (const [k, n] of Object.entries(s.messages)) {
       const d = fromHourKey(k);
+      allMsgs += n;
       if (!inYear(d)) continue;
       const day = localDay(d);
       inc(dayMsgs, day, n);
@@ -140,49 +140,67 @@ export function finalize(partial, opts) {
       const d = fromHourKey(k);
       if (inYear(d)) inc(dayTools, localDay(d), n);
     }
+    // A session can run across New Year: its time, messages, tokens and cost
+    // are split by hour or day; counts that cannot be split (tools, prompts,
+    // the session itself) go to the year that holds most of its messages.
+    if (!msgs) continue;
+    const home = year === 'all' || msgs * 2 > allMsgs || (msgs * 2 === allMsgs && inYear(new Date(s.start)));
+    let engagedMs = 0;
     for (const [k, ms] of Object.entries(s.engaged)) {
       const d = fromHourKey(k);
       if (!inYear(d)) continue;
       inc(dayMs, localDay(d), ms);
       inc(monthMs, localDay(d).slice(0, 7), ms);
+      engagedMs += ms;
     }
     totals.logMessages += msgs;
-    totals.logMs += s.engagedMs;
+    totals.logMs += engagedMs;
     if (s.mainEvents > 0) {
+      const p = projects.get(s.project) || { name: s.project, ms: 0, sessions: 0, prompts: 0 };
+      p.ms += engagedMs;
+      projects.set(s.project, p);
+    }
+    if (s.mainEvents > 0 && home) {
       totals.sessions++;
       sourceRange.get(s.source) && sourceRange.get(s.source).sessions++;
-      const p = projects.get(s.project) || { name: s.project, ms: 0, sessions: 0, prompts: 0 };
-      p.ms += s.engagedMs;
+      const p = projects.get(s.project);
       p.sessions++;
       p.prompts += s.prompts;
-      projects.set(s.project, p);
       const sitting = longestSitting(s);
       if (sitting && inYear(new Date(sitting.start)) && (!longest || sitting.ms > longest.ms)) longest = { ...sitting, project: s.project };
       const modes = Object.entries(s.permissionModes || {}).sort((a, b) => b[1] - a[1]);
       if (modes[0]) inc(permSessions, modes[0][0]);
     }
+    // Usage is kept per session and model, not per day: it is shared out by
+    // the part of the session's cost (day by day) that falls in the year.
+    const sessionCost = Object.values(s.usage).reduce((a, u) => a + u.costUSD, 0);
+    let costInYear = 0;
+    for (const [day, usd] of Object.entries(s.costByDay)) {
+      if (!inYear(new Date(day + 'T12:00:00Z'))) continue;
+      inc(monthCost, day.slice(0, 7), usd);
+      costInYear += usd;
+    }
+    const share = year === 'all' ? 1 : sessionCost ? costInYear / sessionCost : msgs / allMsgs;
+    for (const [id, u] of Object.entries(s.usage)) {
+      const m = models.get(id) || { messages: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, costUSD: 0 };
+      m.messages += u.messages * share;
+      m.input += u.input * share;
+      m.output += u.output * share;
+      m.cacheRead += u.cacheRead * share;
+      m.cacheWrite += (u.cacheWrite5m + u.cacheWrite1h) * share;
+      m.costUSD += u.costUSD * share;
+      models.set(id, m);
+      totals.fast += (u.fast || 0) * share;
+      totals.assistant += u.messages * share;
+    }
+    inc(costBySource, s.source, sessionCost * share);
+    if (!home) continue;
     for (const k of ['prompts', 'interruptions', 'absolutelyRight', 'subagents', 'turnMs', 'linesAdded', 'linesRemoved']) totals[k] += s[k] || 0;
     if (s.logged) {
       totals.loggedAdded += s.logged.linesAdded;
       totals.loggedRemoved += s.logged.linesRemoved;
     }
-    let sessionCost = 0;
-    for (const [id, u] of Object.entries(s.usage)) {
-      const m = models.get(id) || { messages: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, costUSD: 0 };
-      m.messages += u.messages;
-      m.input += u.input;
-      m.output += u.output;
-      m.cacheRead += u.cacheRead;
-      m.cacheWrite += u.cacheWrite5m + u.cacheWrite1h;
-      m.costUSD += u.costUSD;
-      models.set(id, m);
-      sessionCost += u.costUSD;
-      totals.fast += u.fast || 0;
-      totals.assistant += u.messages;
-    }
-    for (const [day, usd] of Object.entries(s.costByDay)) inc(monthCost, day.slice(0, 7), usd);
-    inc(costBySource, s.source, sessionCost);
-    if (s.logged && s.logged.costUSD > 0) validation.push({ est: sessionCost, logged: s.logged.costUSD });
+    if (s.logged && s.logged.costUSD > 0 && share === 1) validation.push({ est: sessionCost, logged: s.logged.costUSD });
     addAll(tools, s.tools);
     addAll(skills, s.skills);
     addAll(slash, s.slash);
@@ -268,9 +286,9 @@ export function finalize(partial, opts) {
     .map(([id, m]) => ({
       id,
       label: modelLabel(id),
-      messages: m.messages,
-      outputTokens: m.output,
-      tokens: m.input + m.output + m.cacheRead + m.cacheWrite,
+      messages: Math.round(m.messages),
+      outputTokens: Math.round(m.output),
+      tokens: Math.round(m.input + m.output + m.cacheRead + m.cacheWrite),
       costUSD: round2(m.costUSD),
     }))
     .sort((a, b) => b.outputTokens - a.outputTokens);
@@ -279,6 +297,7 @@ export function finalize(partial, opts) {
 
   const tok = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
   for (const m of models.values()) for (const k of Object.keys(tok)) tok[k] += m[k];
+  for (const k of Object.keys(tok)) tok[k] = Math.round(tok[k]);
   const totalUSD = [...models.values()].reduce((a, m) => a + m.costUSD, 0);
 
   const effortTotal = [...effort.values()].reduce((a, b) => a + b, 0);
