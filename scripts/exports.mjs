@@ -21,6 +21,9 @@ const browser = await chromium.launch().catch(() => chromium.launch({ channel: '
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, acceptDownloads: true });
 await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
 const page = await context.newPage();
+// Anything the page's Content-Security-Policy blocks shows up as a console error.
+const cspErrors = [];
+context.on('console', (m) => /Content Security Policy/i.test(m.text()) && cspErrors.push(m.text()));
 
 await page.goto(q(''), { waitUntil: 'networkidle' });
 const count = await page.locator('.progress span').count();
@@ -76,3 +79,7 @@ for (const [w, h, dpr] of [[360, 640, 2], [390, 844, 2], [1366, 768, 1], [1920, 
 }
 
 await browser.close();
+if (cspErrors.length) {
+  console.log(['CSP blocked something:', ...new Set(cspErrors)].join('\n  '));
+  process.exitCode = 1;
+} else console.log('No CSP violations.');

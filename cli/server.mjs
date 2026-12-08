@@ -16,6 +16,25 @@ const MIME = {
   '.png': 'image/png',
 };
 
+/**
+ * The page may load only its own scripts, styles and fonts. Images and
+ * fetches also allow data: and blob:, which the share exports draw with, and
+ * html-to-image sets a same-origin <base> while it embeds the fonts.
+ */
+export const CSP = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "font-src 'self' data:",
+  "img-src 'self' data: blob:",
+  "connect-src 'self' data: blob:",
+  "base-uri 'self'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+const COMMON = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
+
 /** An http.Server serving `webDir` and the stats; call .listen() on it. */
 export function createServer(stats, webDir) {
   const root = path.resolve(webDir) + path.sep;
@@ -25,33 +44,34 @@ export function createServer(stats, webDir) {
     // domain. Only our own address is answered. No CORS headers are ever sent.
     const port = req.socket.localPort;
     if (req.headers.host !== `127.0.0.1:${port}` && req.headers.host !== `localhost:${port}`) {
-      res.writeHead(403).end('Forbidden');
+      res.writeHead(403, COMMON).end('Forbidden');
       return;
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
-      res.writeHead(405, { allow: 'GET, HEAD' }).end('Method not allowed');
+      res.writeHead(405, { ...COMMON, allow: 'GET, HEAD' }).end('Method not allowed');
       return;
     }
     let rel;
     try {
       const url = new URL(req.url || '/', 'http://localhost');
       if (url.pathname === '/api/stats') {
-        res.writeHead(200, { 'content-type': MIME['.json'], 'cache-control': 'no-store' });
+        res.writeHead(200, { ...COMMON, 'content-type': MIME['.json'], 'cache-control': 'no-store' });
         res.end(JSON.stringify(stats));
         return;
       }
       rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
     } catch {
-      res.writeHead(400).end('Bad request');
+      res.writeHead(400, COMMON).end('Bad request');
       return;
     }
     const file = path.resolve(root, rel);
     // The separator matters: a bare prefix check would also accept a sibling folder (dist/web-old).
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      res.writeHead(404).end('Not found');
+      res.writeHead(404, COMMON).end('Not found');
       return;
     }
-    res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
+    const ext = path.extname(file);
+    res.writeHead(200, { ...COMMON, 'content-type': MIME[ext] || 'application/octet-stream', ...(ext === '.html' && { 'content-security-policy': CSP }) });
     fs.createReadStream(file).pipe(res);
   });
 }

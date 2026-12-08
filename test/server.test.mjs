@@ -4,7 +4,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { createServer, openBrowser } from '../cli/server.mjs';
+import { CSP, createServer, openBrowser } from '../cli/server.mjs';
 
 const base = fs.mkdtempSync(path.join(os.tmpdir(), 'cy-server-'));
 const webDir = path.join(base, 'web');
@@ -65,6 +65,19 @@ test('only GET and HEAD are answered, and never with CORS headers', async () => 
   assert.equal((await request('/api/stats', { method: 'HEAD' })).status, 200);
   const res = await request('/api/stats', { headers: { origin: 'https://evil.example' } });
   assert.equal(Object.keys(res.headers).filter((h) => h.startsWith('access-control-')).length, 0);
+});
+
+test('responses carry nosniff and no-referrer; the API is not cached; the page has a CSP', async () => {
+  const api = await request('/api/stats');
+  const page = await request('/');
+  for (const res of [api, page, await request('/missing')]) {
+    assert.equal(res.headers['x-content-type-options'], 'nosniff');
+    assert.equal(res.headers['referrer-policy'], 'no-referrer');
+  }
+  assert.equal(api.headers['cache-control'], 'no-store');
+  assert.equal(page.headers['content-security-policy'], CSP);
+  assert.match(CSP, /default-src 'none'/);
+  assert.doesNotMatch(CSP, /https?:|\*|unsafe/);
 });
 
 test('a missing browser opener does not crash the process', async () => {
