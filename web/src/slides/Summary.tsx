@@ -3,7 +3,7 @@ import { LanguageBar, YearGrid } from '../components/Charts';
 import { ClaudeMark } from '../components/ClaudeMark';
 import { Reveal } from '../components/Reveal';
 import { fmt, monthName, shortDate } from '../data';
-import { activeDaysIn, duration, projectLabel, timeSpent } from '../lib/format';
+import { activeDaysIn, duration, projectLabel } from '../lib/format';
 import type { Stats } from '../types';
 import { ShareSheet } from '../share/ShareSheet';
 import { NamesLink, topProjects } from './Projects';
@@ -84,7 +84,7 @@ export function ShareCard({ stats, hideNames, format, exporting = false }: { sta
         {t.hoursKnown === false ? (
           <Tile small={square} label="Days with Claude" value={fmt(t.activeDays)} tone="clay" />
         ) : (
-          <Tile small={square} label={t.hours < 1 ? 'Minutes with Claude' : 'Hours with Claude'} value={fmt(timeSpent(t).n)} tone="clay" sub={square ? undefined : `${fmt(t.activeDays)} active ${t.activeDays === 1 ? 'day' : 'days'}`} />
+          <Tile small={square} label={t.hours < 1 ? 'Minutes with Claude' : 'Hours with Claude'} value={fmt(duration(t.hours).n)} tone="clay" sub={square ? undefined : `${fmt(t.activeDays)} active ${t.activeDays === 1 ? 'day' : 'days'}`} />
         )}
         <Tile small={square} label={square ? 'Longest streak, days' : 'Longest streak'} value={fmt(t.longestStreak.days)} sub={square ? undefined : t.longestStreak.days === 1 ? 'day' : 'days in a row'} />
         {stats.commits ? <Tile small={square} label="Commits" value={fmt(stats.commits.total)} sub={square ? undefined : `${Math.round((stats.commits.coAuthoredWithClaude / stats.commits.total) * 100)}% with Claude`} /> : <Tile small={square} label="Sessions" value={fmt(t.sessions)} />}
