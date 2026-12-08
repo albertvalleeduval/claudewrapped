@@ -77,7 +77,25 @@ function listJsonl(dir) {
   return out;
 }
 
-/** Nearest folder above `file` holding a .git entry, or null. Memoised per folder. */
+/**
+ * The main working tree of the repository whose .git entry sits in `dir`.
+ * In a linked worktree (Claude Code makes them under .claude/worktrees/) .git
+ * is a file pointing into the main repository's .git/worktrees/<name>, which
+ * holds a `commondir` back to that .git. A submodule's .git file has no
+ * commondir: it is a repository of its own and keeps its folder.
+ */
+function mainWorkTree(dir) {
+  const dotGit = path.join(dir, '.git');
+  if (!fs.statSync(dotGit).isFile()) return dir;
+  const gitdir = /^gitdir:\s*(.+)$/m.exec(fs.readFileSync(dotGit, 'utf8'))?.[1].trim();
+  if (!gitdir) return dir;
+  const commondirFile = path.join(path.resolve(dir, gitdir), 'commondir');
+  if (!fs.existsSync(commondirFile)) return dir;
+  const common = path.resolve(path.resolve(dir, gitdir), fs.readFileSync(commondirFile, 'utf8').trim());
+  return path.basename(common) === '.git' ? path.dirname(common) : dir;
+}
+
+/** Main working tree of the nearest repository above `file`, or null. Memoised per folder. */
 const gitRootCache = new Map();
 export function gitRoot(start, isDir = false) {
   let dir = isDir ? start : path.dirname(start);
@@ -92,7 +110,7 @@ export function gitRoot(start, isDir = false) {
     if (isHome(dir)) break;
     try {
       if (fs.existsSync(path.join(dir, '.git'))) {
-        found = dir;
+        found = mainWorkTree(dir);
         break;
       }
     } catch {
