@@ -1,6 +1,57 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import { openBrowser } from '../cli/server.mjs';
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { after, before, test } from 'node:test';
+import { createServer, openBrowser } from '../cli/server.mjs';
+
+const base = fs.mkdtempSync(path.join(os.tmpdir(), 'cy-server-'));
+const webDir = path.join(base, 'web');
+fs.mkdirSync(webDir);
+fs.mkdirSync(path.join(base, 'web-old'));
+fs.writeFileSync(path.join(webDir, 'index.html'), '<!doctype html><title>story</title>');
+fs.writeFileSync(path.join(base, 'web-old', 'secret.txt'), 'not for you');
+
+let server;
+let port;
+before(async () => {
+  server = createServer({ hello: 'stats' }, webDir);
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  port = server.address().port;
+});
+after(() => {
+  server.close();
+  fs.rmSync(base, { recursive: true, force: true });
+});
+
+/** A raw request, so the path is sent exactly as written. */
+function request(urlPath, { method = 'GET', headers = {} } = {}) {
+  return new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port, path: urlPath, method, headers: { host: `127.0.0.1:${port}`, ...headers } }, (res) => {
+      let body = '';
+      res.on('data', (c) => (body += c));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+test('serves the story and the stats', async () => {
+  assert.equal((await request('/')).status, 200);
+  assert.deepEqual(JSON.parse((await request('/api/stats')).body), { hello: 'stats' });
+});
+
+test('a malformed path gets a 400 and the server keeps running', async () => {
+  assert.equal((await request('/%E0%A4%A')).status, 400);
+  assert.equal((await request('/')).status, 200);
+});
+
+test('files outside the web folder are never served, sibling folders included', async () => {
+  assert.equal((await request('/..%2Fweb-old%2Fsecret.txt')).status, 404);
+  assert.equal((await request('/..%2F..%2Fetc%2Fpasswd')).status, 404);
+});
 
 test('a missing browser opener does not crash the process', async () => {
   openBrowser('http://127.0.0.1:1/', ['claude-yearbook-no-such-opener', []]);

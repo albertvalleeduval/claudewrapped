@@ -18,16 +18,24 @@ const MIME = {
 
 /** An http.Server serving `webDir` and the stats; call .listen() on it. */
 export function createServer(stats, webDir) {
+  const root = path.resolve(webDir) + path.sep;
   return http.createServer((req, res) => {
-    const url = new URL(req.url || '/', 'http://localhost');
-    if (url.pathname === '/api/stats') {
-      res.writeHead(200, { 'content-type': MIME['.json'], 'cache-control': 'no-store' });
-      res.end(JSON.stringify(stats));
+    let rel;
+    try {
+      const url = new URL(req.url || '/', 'http://localhost');
+      if (url.pathname === '/api/stats') {
+        res.writeHead(200, { 'content-type': MIME['.json'], 'cache-control': 'no-store' });
+        res.end(JSON.stringify(stats));
+        return;
+      }
+      rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
+    } catch {
+      res.writeHead(400).end('Bad request');
       return;
     }
-    const rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
-    const file = path.resolve(webDir, rel);
-    if (!file.startsWith(webDir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    const file = path.resolve(root, rel);
+    // The separator matters: a bare prefix check would also accept a sibling folder (dist/web-old).
+    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       res.writeHead(404).end('Not found');
       return;
     }
