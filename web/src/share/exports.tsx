@@ -119,12 +119,3 @@ export function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-/** Text for the X compose window. Only numbers the card already shows, never project names. */
-export function postText(stats: Stats) {
-  const year = stats.year === 'all' ? 'My time' : `My ${stats.year}`;
-  const parts = [`${Math.round(stats.totals.hours)} hours`, `a ${stats.totals.longestStreak.days}-day streak`];
-  if (stats.favourite.model) parts.push(`mostly ${stats.favourite.model.label}`);
-  return `${year} with Claude: ${parts.join(', ')}. Apparently I'm ${stats.archetype.name}. #ClaudeWrapped`;
-}
-
-export const xIntentUrl = (stats: Stats) => `https://x.com/intent/post?text=${encodeURIComponent(postText(stats))}`;

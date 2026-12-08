@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useReducedMotion } from '../lib/still';
 import type { Stats } from '../types';
 import { BRANDS } from './brands';
-import { cardImage, download, instagramFeed, instagramStories, linkedinPdf, yearTag, xIntentUrl, type ExportJob } from './exports';
+import { postText } from '../lib/format';
+import { cardImage, download, instagramFeed, instagramStories, linkedinPdf, yearTag, type ExportJob } from './exports';
 import { useOffscreen } from './offscreen';
 
 type Action = 'pdf' | 'stories' | 'feed' | 'square' | 'story' | 'copy' | 'native';
@@ -128,7 +129,7 @@ export function ShareSheet({ stats, hideNames, onToggleNames, onClose }: { stats
     { id: 'pdf', label: 'Carousel', title: 'LinkedIn carousel, a PDF of 1080 × 1350 pages', tile: '#fff', icon: <Mark path={BRANDS.linkedin.path} color={BRANDS.linkedin.hex} />, act: save('pdf', linkedinPdf, `claude-wrapped-${tag}.pdf`) },
     { id: 'stories', label: 'Story', title: 'Instagram story images, 1080 × 1920, zipped', tile: BRANDS.instagram.hex, icon: <Mark path={BRANDS.instagram.path} color="#fff" />, act: save('stories', instagramStories, `claude-wrapped-${tag}-instagram-stories.zip`) },
     { id: 'feed', label: 'Feed', title: 'Instagram feed carousel, 1080 × 1350 images, zipped', tile: BRANDS.instagram.hex, icon: <Mark path={BRANDS.instagram.path} color="#fff" />, act: save('feed', instagramFeed, `claude-wrapped-${tag}-instagram-feed.zip`) },
-    { id: 'x', label: 'Post', title: 'Post on X: opens X with a short text', tile: '#000', icon: <Mark path={BRANDS.x.path} color="#fff" />, href: xIntentUrl(stats) },
+    { id: 'x', label: 'Post', title: 'Post on X: opens X with a short text', tile: '#000', icon: <Mark path={BRANDS.x.path} color="#fff" />, href: `https://x.com/intent/post?text=${encodeURIComponent(postText(stats))}` },
     { id: 'square', label: 'Square card', title: 'Save the square card, PNG 1080 × 1080', tile: 'var(--bisque)', icon: <DownloadIcon />, act: save('square', (job) => cardImage(job, 'square'), `claude-wrapped-${tag}-1x1.png`) },
     { id: 'story', label: 'Story card', title: 'Save the story card, PNG 1080 × 1920', tile: 'var(--bisque)', icon: <DownloadIcon />, act: save('story', (job) => cardImage(job, 'story'), `claude-wrapped-${tag}-9x16.png`) },
     {

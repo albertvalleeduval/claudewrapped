@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ClaudeMark } from '../components/ClaudeMark';
 import { hourLabel } from '../data';
+import { timeSpentText } from '../lib/format';
 import type { SlideDef } from '../story/Story';
 import type { Stats } from '../types';
 import { Clock } from './Clock';
@@ -42,7 +43,7 @@ export function buildSlides(stats: Stats, o: SlideOptions): SlideDef[] {
       bg: 'var(--clay)',
       fg: 'var(--soot)',
       duration: 11000,
-      label: `You spent ${Math.round(stats.totals.hours)} hours with Claude over ${stats.totals.activeDays} days. Longest streak: ${stats.totals.longestStreak.days} days.`,
+      label: `You spent ${timeSpentText(stats.totals)} with Claude over ${stats.totals.activeDays} ${stats.totals.activeDays === 1 ? 'day' : 'days'}. Longest streak: ${stats.totals.longestStreak.days} ${stats.totals.longestStreak.days === 1 ? 'day' : 'days'}.`,
       render: ({ paused }) => <Time stats={stats} paused={paused} />,
     },
     peak != null && {

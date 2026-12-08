@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { activeDaysIn, duration, timeSpent } from '../web/src/lib/format.ts';
+import { activeDaysIn, duration, postText, timeSpent } from '../web/src/lib/format.ts';
 
 test('durations read naturally at every size', () => {
   assert.deepEqual(duration(0.2), { n: 12, short: 'min', long: 'minutes' });
@@ -22,4 +22,17 @@ test('the year grid caption counts the days of the year it shows', () => {
   ];
   assert.equal(activeDaysIn(daily, 2026), 1);
   assert.equal(activeDaysIn(daily, 2025), 1);
+});
+
+test('the share text uses the same duration wording as the story', () => {
+  const stats = (totals) => ({
+    year: 2026,
+    totals: { activeDays: 1, longestStreak: { days: 1 }, ...totals },
+    favourite: { model: { label: 'Sonnet 4.5' } },
+    archetype: { name: 'The Builder' },
+  });
+  assert.match(postText(stats({ hours: 0.2 })), /: 12 minutes, a 1-day streak, mostly Sonnet 4.5\./);
+  assert.match(postText(stats({ hours: 1.2 })), /: 1 hour,/);
+  assert.match(postText(stats({ hours: 1234.4 })), /: 1,234 hours,/);
+  assert.doesNotMatch(postText(stats({ hours: 0.2 })), /0 hours/);
 });

@@ -1,5 +1,7 @@
 // Wording shared by the screens, the share text and the screen-reader labels.
-// No imports, so the tests can load it directly in Node.
+// Type imports only, so the tests can load it directly in Node.
+
+import type { Stats } from '../types';
 
 /** A duration for small and large years alike: minutes under an hour, else whole hours. */
 export function duration(hours: number) {
@@ -20,4 +22,18 @@ export function activeDaysIn(daily: { date: string; messages: number }[], year: 
 export function timeSpent(t: { hours: number; activeDays: number; hoursKnown?: boolean }) {
   if (t.hoursKnown === false) return { n: t.activeDays, short: t.activeDays === 1 ? 'day' : 'days', long: t.activeDays === 1 ? 'day' : 'days' };
   return duration(t.hours);
+}
+
+/** "12 minutes", "1 hour", "470 hours", or "41 days" when hours are unknown. */
+export function timeSpentText(t: Stats['totals']) {
+  const d = timeSpent(t);
+  return `${d.n.toLocaleString('en-US')} ${d.long}`;
+}
+
+/** Text for the X compose window. Only numbers the card already shows, never project names. */
+export function postText(stats: Stats) {
+  const year = stats.year === 'all' ? 'My time' : `My ${stats.year}`;
+  const parts = [timeSpentText(stats.totals), `a ${stats.totals.longestStreak.days}-day streak`];
+  if (stats.favourite.model) parts.push(`mostly ${stats.favourite.model.label}`);
+  return `${year} with Claude: ${parts.join(', ')}. Apparently I'm ${stats.archetype.name}. #ClaudeWrapped`;
 }
