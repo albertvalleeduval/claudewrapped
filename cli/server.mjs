@@ -78,7 +78,8 @@ export function createServer(stats, webDir) {
 
 /** The platform's "open this URL" command, as argv. */
 function opener(url) {
-  if (process.platform === 'win32') return ['cmd', ['/c', 'start', '', url]];
+  // explorer.exe opens a URL in the default browser without going through cmd's parser.
+  if (process.platform === 'win32') return ['explorer.exe', [url]];
   return [process.platform === 'darwin' ? 'open' : 'xdg-open', [url]];
 }
 
