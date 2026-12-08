@@ -86,7 +86,7 @@ From public information (Settings, Privacy, Export data; a link arrives by email
 
 ### Several config folders and machines
 
-- Config folders scanned: `~/.claude`, `$CLAUDE_CONFIG_DIR`, and every `--dir <path>` (repeatable). Tools that run Claude Code for several accounts keep one config folder per account; each folder becomes its own source, labelled `<machine>/<folder name>`.
+- Config folders scanned: `~/.claude`, `$CLAUDE_CONFIG_DIR`, and every `--dir <path>` (repeatable). Tools that run Claude Code for several accounts keep one config folder per account; each folder becomes its own source, labelled `<machine>/<folder name>`, where `<machine>` is `--label` or `machine-` and the first 6 hex digits of the SHA-256 of the hostname, so exports never carry the hostname itself.
 - `--export file.json` writes a partial: per-session aggregates (hour buckets in UTC, engaged time, token usage and cost per model, tool, skill and command counts, effort and permission-mode counts, folder basename of the project), the stats caches, the user's commit hashes with author dates and a co-author flag, and the GitHub calendar. No message content and no full paths.
 - `--merge a.json b.json` combines partials: sessions by `sessionId` (the copy with more messages wins), commits by hash, caches by source. Everything else (days, streaks, heatmap, maxima) is recomputed after the merge, so a day active on two machines counts once and streaks span machines.
 - The Claude desktop app's folders (`%APPDATA%/Claude/local-agent-mode-sessions`, `claude-code-sessions`, `claude-code`, `claude-code-vm`) hold scheduled tasks, plugin manifests and binaries, not session transcripts: nothing to read there.

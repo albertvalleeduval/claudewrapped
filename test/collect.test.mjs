@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { collectDir, gitRoot } from '../cli/collect.mjs';
+import { collectDir, gitRoot, machineLabel } from '../cli/collect.mjs';
 
 const tmp = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cy-collect-')));
 const write = (file, text) => {
@@ -70,5 +70,26 @@ test('a file that cannot be read is skipped, the others are still read', async (
   });
   assert.equal(stats.badFiles, 1);
   assert.equal(Object.keys(sessions).length, 1);
+  fs.rmSync(base, { recursive: true, force: true });
+});
+
+test('nothing exported names the machine or holds an absolute path', async () => {
+  const base = tmp();
+  const project = path.join(base, 'work', 'my-app');
+  write(path.join(project, '.git', 'HEAD'), 'ref: refs/heads/main\n');
+  const records = [
+    { type: 'user', sessionId: 's', cwd: project, timestamp: '2026-05-01T10:00:00Z', message: { content: 'hi' } },
+    { type: 'assistant', sessionId: 's', cwd: project, timestamp: '2026-05-01T10:01:00Z', message: { id: 'm', model: 'claude-opus-4-5', usage: { output_tokens: 5 }, content: [{ type: 'tool_use', id: 't', name: 'Edit', input: { file_path: path.join(project, 'a.ts'), old_string: 'a', new_string: 'b' } }] } },
+  ];
+  write(path.join(base, 'cfg', 'projects', 'p', 's.jsonl'), records.map((r) => JSON.stringify(r)).join('\n'));
+  const { sessions, repoRoots } = await collectDir(path.join(base, 'cfg'), machineLabel('my-laptop'));
+  const json = JSON.stringify(sessions);
+  // The path as it would appear inside JSON (backslashes escaped on Windows).
+  assert.ok(!json.includes(JSON.stringify(base).slice(1, -1)), 'no absolute path in the sessions');
+  assert.ok(!json.includes('my-laptop'));
+  assert.equal(sessions.s.project, 'my-app');
+  assert.deepEqual([...repoRoots], [project]);
+  assert.match(machineLabel('my-laptop'), /^machine-[0-9a-f]{6}$/);
+  assert.equal(machineLabel('My-Laptop'), machineLabel('my-laptop'));
   fs.rmSync(base, { recursive: true, force: true });
 });

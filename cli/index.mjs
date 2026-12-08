@@ -3,10 +3,9 @@
 // them back as a story in your browser. Nothing is uploaded anywhere.
 
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectDir, defaultDirs, dirLabel, readCleanupDays, readStatsCache } from './collect.mjs';
+import { collectDir, defaultDirs, dirLabel, machineLabel, readCleanupDays, readStatsCache } from './collect.mjs';
 import { coverageReport } from './coverage.mjs';
 import { finalize } from './finalize.mjs';
 import { githubCalendar } from './github.mjs';
@@ -25,7 +24,8 @@ Usage: npx claude-yearbook [options]
 Sources
   --dir <path>          A Claude Code config folder (the one holding projects/).
                         Repeatable. Default: ~/.claude and $CLAUDE_CONFIG_DIR.
-  --label <name>        Name for this machine in exports (default: hostname)
+  --label <name>        Name for this machine in exports (default: machine- and a
+                        short hash of the hostname, never the hostname itself)
   --no-git              Do not count your git commits (read with your local git)
   --github              Also fetch your GitHub contribution calendar through a
                         signed-in gh CLI. Off by default: the only option that
@@ -51,7 +51,8 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 async function collectLocal(args) {
   const dirs = [...new Set([...defaultDirs(), ...args.dirs.map((d) => path.resolve(d))])];
-  const machine = (args.label || os.hostname() || 'machine').toLowerCase();
+  const machine = (args.label || machineLabel()).toLowerCase();
+  const roots = new Set();
   const partial = emptyPartial();
   const usedLabels = new Set();
   for (const dir of dirs) {
@@ -64,7 +65,8 @@ async function collectLocal(args) {
     usedLabels.add(label);
     const progress = process.stderr.isTTY ? (d, t) => process.stderr.write(`\rReading ${label} ... ${d}/${t} files`) : undefined;
     const started = Date.now();
-    const { sessions, stats } = await collectDir(dir, label, progress);
+    const { sessions, stats, repoRoots } = await collectDir(dir, label, progress);
+    for (const r of repoRoots) roots.add(r);
     if (progress) process.stderr.write('\n');
     log(`${label}: ${plural(Object.keys(sessions).length, 'session')} from ${stats.files} files${stats.badFiles ? ` (${stats.badFiles} unreadable, skipped)` : ''} in ${((Date.now() - started) / 1000).toFixed(1)} s`);
     Object.assign(partial.sessions, sessions);
@@ -74,11 +76,6 @@ async function collectLocal(args) {
   }
 
   const year = args.year === 'all' ? new Date().getFullYear() : args.year;
-  const roots = new Set();
-  for (const s of Object.values(partial.sessions)) {
-    for (const r of s._repoRoots || []) roots.add(r);
-    delete s._repoRoots; // full paths never leave this process
-  }
   if (args.git) {
     const since = args.year === 'all' ? '2000-01-01' : `${year}-01-01`;
     const g = scanCommits([...roots], { since, until: `${year}-12-31` });

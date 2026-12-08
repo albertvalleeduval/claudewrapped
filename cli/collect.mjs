@@ -4,6 +4,7 @@
 // for project names. Partials from several machines can be merged (merge.mjs)
 // before being turned into the final stats (finalize.mjs).
 
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -51,6 +52,14 @@ export function defaultDirs() {
   const dirs = [path.join(HOME, '.claude')];
   if (process.env.CLAUDE_CONFIG_DIR) dirs.push(process.env.CLAUDE_CONFIG_DIR);
   return [...new Set(dirs.map((d) => path.resolve(d)))].filter((d) => fs.existsSync(path.join(d, 'projects')));
+}
+
+/**
+ * Default name for this machine in source labels and exports: a short hash of
+ * the hostname, stable from run to run (so merges line up) but not the name itself.
+ */
+export function machineLabel(hostname = os.hostname()) {
+  return `machine-${createHash('sha256').update(hostname.toLowerCase()).digest('hex').slice(0, 6)}`;
 }
 
 /** Short, path-free label for a config folder: "default" for ~/.claude, else its name. */
@@ -337,6 +346,7 @@ export async function collectDir(dir, source, onProgress) {
   // Engaged time: gaps between consecutive main-thread events, idle gaps ignored.
   // Each gap is booked on the hour of the later event.
   const out = {};
+  const repoRoots = new Set();
   for (const s of Object.values(sessions)) {
     if (!Object.keys(s.messages).length) continue;
     s.times.sort((a, b) => a - b);
@@ -393,11 +403,13 @@ export async function collectDir(dir, source, onProgress) {
       linesAdded: s.linesAdded,
       linesRemoved: s.linesRemoved,
       logged: s.logged,
-      // Kept in memory only, for the git scan on this machine. Stripped from exports.
-      _repoRoots: [...new Set([cwdRoot, ...roots.map((r) => r[0])].filter(Boolean))],
     };
+    if (cwdRoot) repoRoots.add(cwdRoot);
+    for (const [root] of roots) repoRoots.add(root);
   }
-  return { sessions: out, stats };
+  // Full paths stay in this process, for the git scan on this machine: they
+  // are returned apart from the sessions, which may be exported.
+  return { sessions: out, stats, repoRoots };
 }
 
 /** stats-cache.json of a config folder, reduced to what we use. */

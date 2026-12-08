@@ -56,7 +56,7 @@ Press Ctrl+C to stop the local server when you are done.
 
 ### Several machines
 
-Run `npx claude-yearbook --export laptop.json` on each machine, copy the files to one of them, then run `npx claude-yearbook --merge laptop.json server.json`. Exports hold aggregates only (no message content, no full paths). Sessions are de-duplicated, and streaks, days and maxima are recomputed after the merge, so a day active on two machines counts once.
+Run `npx claude-yearbook --export laptop.json` on each machine, copy the files to one of them, then run `npx claude-yearbook --merge laptop.json server.json`. Exports hold aggregates only: no message content, no full paths, and no hostname (each machine is labelled `machine-` and a short hash of its hostname, or the name you give with `--label`). Sessions are de-duplicated, and streaks, days and maxima are recomputed after the merge, so a day active on two machines counts once.
 
 ### Keep a whole year: `cleanupPeriodDays`
 
