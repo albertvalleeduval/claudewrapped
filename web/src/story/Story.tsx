@@ -62,6 +62,8 @@ export function Story({ slides, brand }: { slides: SlideDef[]; brand: ReactNode 
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // An open dialog (the share sheet) owns the keyboard; Escape closes it.
+      if (document.querySelector('[aria-modal="true"]')) return;
       if (e.key === 'ArrowRight') go(index + 1);
       else if (e.key === 'ArrowLeft') go(index - 1);
       else if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) {

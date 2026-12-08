@@ -35,6 +35,17 @@ const openSheet = async (p) => {
 };
 await openSheet(page);
 
+// The story's arrow keys must not navigate away from an open sheet.
+await page.keyboard.press('ArrowRight');
+await page.keyboard.press('ArrowLeft');
+if (!(await page.getByRole('dialog').isVisible())) throw new Error('Arrow keys closed the share sheet');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(300);
+if (await page.getByRole('dialog').isVisible()) throw new Error('Escape did not close the share sheet');
+await page.getByRole('button', { name: 'Share', exact: true }).click();
+await page.waitForTimeout(800);
+console.log('keys: arrows ignored while the sheet is open, Escape closes it');
+
 const sheet = page.getByRole('dialog');
 for (const label of ['LinkedIn carousel', 'Instagram story', 'Instagram feed', 'Save the square card', 'Save the story card']) {
   const started = Date.now();
