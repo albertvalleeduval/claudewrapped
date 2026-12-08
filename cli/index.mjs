@@ -3,10 +3,8 @@
 // them back as a story in your browser. Nothing is uploaded anywhere.
 
 import fs from 'node:fs';
-import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { collectDir, defaultDirs, dirLabel, readCleanupDays, readStatsCache } from './collect.mjs';
 import { coverageReport } from './coverage.mjs';
@@ -14,6 +12,7 @@ import { finalize } from './finalize.mjs';
 import { githubCalendar } from './github.mjs';
 import { scanCommits } from './git.mjs';
 import { assertPartial, emptyPartial, mergePartials } from './merge.mjs';
+import { createServer, openBrowser } from './server.mjs';
 
 const VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
@@ -123,38 +122,13 @@ async function collectLocal(args) {
   return partial;
 }
 
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.json': 'application/json',
-  '.svg': 'image/svg+xml',
-  '.woff2': 'font/woff2',
-  '.png': 'image/png',
-};
-
 function serve(stats, port, open = true) {
   const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist/web');
   if (!fs.existsSync(path.join(webDir, 'index.html'))) {
     log('The web app is not built. Run `npm run build` first.');
     process.exit(1);
   }
-  const server = http.createServer((req, res) => {
-    const url = new URL(req.url || '/', 'http://localhost');
-    if (url.pathname === '/api/stats') {
-      res.writeHead(200, { 'content-type': MIME['.json'], 'cache-control': 'no-store' });
-      res.end(JSON.stringify(stats));
-      return;
-    }
-    const rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
-    const file = path.resolve(webDir, rel);
-    if (!file.startsWith(webDir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      res.writeHead(404).end('Not found');
-      return;
-    }
-    res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
-    fs.createReadStream(file).pipe(res);
-  });
+  const server = createServer(stats, webDir);
   // Loopback only: the page is never reachable from the network.
   let tries = 0;
   const listen = (p) => server.listen(p, '127.0.0.1');
@@ -182,16 +156,6 @@ function serve(stats, port, open = true) {
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
   listen(port);
-}
-
-function openBrowser(url) {
-  const cmd = process.platform === 'win32' ? 'cmd' : process.platform === 'darwin' ? 'open' : 'xdg-open';
-  const args = process.platform === 'win32' ? ['/c', 'start', '', url] : [url];
-  try {
-    spawn(cmd, args, { stdio: 'ignore', detached: true }).unref();
-  } catch {
-    /* the link is printed anyway */
-  }
 }
 
 function writeJson(file, data) {
