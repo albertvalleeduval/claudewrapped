@@ -33,9 +33,6 @@ export function ExportSlide({ slide, w, h }: { slide: SlideDef; w: number; h: nu
         <div className="brand">
           <Brand />
         </div>
-        <span className="mono" style={{ fontSize: 'calc(var(--u) * 2.6)', opacity: 0.6 }}>
-          unofficial · made locally
-        </span>
       </div>
     </div>
   );

@@ -130,7 +130,6 @@ export function ShareCard({ stats, hideNames, format, exporting = false }: { sta
       <div style={{ flex: 1 }} />
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: cu(2.7), opacity: 0.6, marginTop: cu(2) }} className="mono">
         <span>npx claude-yearbook</span>
-        <span>unofficial · made locally</span>
       </div>
     </div>
   );
