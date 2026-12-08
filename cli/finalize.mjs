@@ -351,7 +351,12 @@ export function finalize(partial, opts) {
       }
     }
   }
-  const pruned = partial.caches.length > 0 || logRanges.some((r) => r.from > `${year}-01-31`);
+  // History is incomplete when the stats cache had to fill days, or when a
+  // source's logs start after its first session (as the cache records it)
+  // and after the start of the year. Reading a cache is not, by itself, a sign.
+  const firstSession = new Map(partial.caches.filter((c) => c.firstSessionDate).map((c) => [c.source, localDay(new Date(c.firstSessionDate))]));
+  const yearStart = year === 'all' ? '' : `${year}-01-01`;
+  const pruned = cacheMessages > 0 || logRanges.some((r) => firstSession.has(r.label) && r.from > firstSession.get(r.label) && r.from > yearStart);
 
   // Commits.
   const commitsByDay = new Map();

@@ -110,3 +110,15 @@ test('with no hourly data there is no peak hour, rather than midnight on a Monda
   const logged = finalize(partialOf([session('s', [['2026-03-02T15', 10, HOUR, 1]])]), { year: 2026, now });
   assert.equal(logged.activity.peakHour, 15);
 });
+
+test('complete logs are not reported as a lower bound just because a stats cache exists', () => {
+  const s = session('all-there', [['2026-03-02T10', 100, HOUR, 1]]);
+  // The cache only knows the day the logs also cover.
+  const complete = finalize(partialOf([s], { caches: [cache([['2026-03-02', 100]])] }), { year: 2026, now });
+  assert.equal(complete.coverage.prunedHistory, false);
+  assert.equal(complete.cost.lowerBound, false);
+  // A cache day the logs no longer have: history is incomplete.
+  const pruned = finalize(partialOf([s], { caches: [cache([['2026-02-27', 50], ['2026-03-02', 100]])] }), { year: 2026, now });
+  assert.equal(pruned.coverage.prunedHistory, true);
+  assert.equal(pruned.cost.lowerBound, true);
+});
