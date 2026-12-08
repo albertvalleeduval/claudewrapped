@@ -79,8 +79,9 @@ export function createServer(stats, webDir) {
 
 /** The platform's "open this URL" command, as argv. */
 function opener(url) {
-  // explorer.exe opens a URL in the default browser without going through cmd's parser.
-  if (process.platform === 'win32') return ['explorer.exe', [url]];
+  // The URL handler opens the default browser without going through cmd's
+  // parser. explorer.exe is not an option: it ignores URLs with a query string.
+  if (process.platform === 'win32') return ['rundll32.exe', ['url.dll,FileProtocolHandler', url]];
   return [process.platform === 'darwin' ? 'open' : 'xdg-open', [url]];
 }
 
