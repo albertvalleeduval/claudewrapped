@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { activeDaysIn, duration, postText, timeSpent } from '../web/src/lib/format.ts';
+import { activeDaysIn, duration, postText, projectLabel, timeSpent } from '../web/src/lib/format.ts';
 
 test('durations read naturally at every size', () => {
   assert.deepEqual(duration(0.2), { n: 12, short: 'min', long: 'minutes' });
@@ -35,4 +35,11 @@ test('the share text uses the same duration wording as the story', () => {
   assert.match(postText(stats({ hours: 1.2 })), /: 1 hour,/);
   assert.match(postText(stats({ hours: 1234.4 })), /: 1,234 hours,/);
   assert.doesNotMatch(postText(stats({ hours: 0.2 })), /0 hours/);
+});
+
+test('the home-folder bucket reads Home folder, names shown or hidden', () => {
+  assert.equal(projectLabel('~', 0, false), 'Home folder');
+  assert.equal(projectLabel('~', 0, true), 'Home folder');
+  assert.equal(projectLabel('my-app', 1, false), 'my-app');
+  assert.equal(projectLabel('my-app', 1, true), 'Project B');
 });

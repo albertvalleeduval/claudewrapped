@@ -4,14 +4,13 @@ import { Num } from '../components/Charts';
 import { Sprig } from '../components/Illustrations';
 import { Reveal } from '../components/Reveal';
 import { WEEKDAYS, fmt, monthName } from '../data';
-import { duration } from '../lib/format';
+import { duration, projectLabel } from '../lib/format';
 import type { Stats } from '../types';
 
 const SLAB_COLORS = ['var(--clay)', 'var(--ochre)', 'var(--glaze)', 'var(--moss)', 'var(--kiln)'];
-export const maskedName = (i: number) => `Project ${String.fromCharCode(65 + i)}`;
 
-/** Projects worth listing: the home folder and unknown folders are not projects. */
-export const topProjects = (stats: Stats) => stats.projects.filter((p) => p.name !== '~' && p.name !== 'Unknown').slice(0, 5);
+/** Projects worth listing: sessions with no known folder are left out; the home folder stays. */
+export const topProjects = (stats: Stats) => stats.projects.filter((p) => p.name !== 'Unknown').slice(0, 5);
 
 export function Projects({ stats, hideNames, onToggleNames }: { stats: Stats; hideNames: boolean; onToggleNames: () => void }) {
   const reduced = useReducedMotion();
@@ -51,7 +50,7 @@ export function Projects({ stats, hideNames, onToggleNames }: { stats: Stats; hi
                 {i + 1}
               </span>
               <span style={{ fontSize: i === 0 ? 'calc(var(--u) * 5.2)' : 'calc(var(--u) * 4.2)', fontWeight: i === 0 ? 600 : 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {hideNames ? maskedName(i) : p.name}
+                {projectLabel(p.name, i, hideNames)}
               </span>
               <span style={{ fontSize: 'calc(var(--u) * 3.4)', opacity: 0.75 }}>
                 <Num n={fmt(duration(p.hours).n)} unit={duration(p.hours).short} />

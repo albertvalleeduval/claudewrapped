@@ -122,3 +122,11 @@ test('complete logs are not reported as a lower bound just because a stats cache
   assert.equal(pruned.coverage.prunedHistory, true);
   assert.equal(pruned.cost.lowerBound, true);
 });
+
+test("sessions from the home folder on two machines are one project after a merge", async () => {
+  const { mergePartials } = await import('../cli/merge.mjs');
+  const a = partialOf([session('a', [['2026-03-02T10', 10, HOUR, 1]], { source: 'machine-aaaaaa/default', project: '~' })]);
+  const b = partialOf([session('b', [['2026-03-03T10', 10, HOUR / 2, 1]], { source: 'machine-bbbbbb/default', project: '~' })]);
+  const stats = finalize(mergePartials([a, b]), { year: 2026, now });
+  assert.deepEqual(stats.projects.map((p) => [p.name, p.hours, p.sessions]), [['~', 1.5, 2]]);
+});

@@ -3,10 +3,10 @@ import { LanguageBar, YearGrid } from '../components/Charts';
 import { ClaudeMark } from '../components/ClaudeMark';
 import { Reveal } from '../components/Reveal';
 import { fmt, monthName, shortDate } from '../data';
-import { activeDaysIn, duration, timeSpent } from '../lib/format';
+import { activeDaysIn, duration, projectLabel, timeSpent } from '../lib/format';
 import type { Stats } from '../types';
 import { ShareSheet } from '../share/ShareSheet';
-import { NamesLink, maskedName, topProjects } from './Projects';
+import { NamesLink, topProjects } from './Projects';
 
 export type CardFormat = 'story' | 'square' | 'portrait';
 const CARD_HEIGHT: Record<CardFormat, number> = { story: 177.78, portrait: 125, square: 100 };
@@ -126,7 +126,7 @@ export function ShareCard({ stats, hideNames, format, exporting = false }: { sta
           {projects.map((p, i) => (
             <span key={p.name} style={{ fontWeight: 500, display: 'flex', minWidth: 0, flexShrink: 1 }}>
               <span style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', color: 'var(--clay)', marginRight: cu(1), flexShrink: 0 }}>{i + 1}</span>
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{hideNames ? maskedName(i) : shortName(p.name)}</span>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{shortName(projectLabel(p.name, i, hideNames))}</span>
             </span>
           ))}
         </div>

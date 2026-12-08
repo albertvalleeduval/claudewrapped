@@ -37,3 +37,14 @@ export function postText(stats: Stats) {
   if (stats.favourite.model) parts.push(`mostly ${stats.favourite.model.label}`);
   return `${year} with Claude: ${parts.join(', ')}. Apparently I'm ${stats.archetype.name}. #ClaudeWrapped`;
 }
+
+/**
+ * How a project is shown. Sessions started in the home folder and tied to no
+ * repository share the bucket "~", shown as Home folder (it names nothing
+ * private, so it stays as is when names are hidden). Other names become
+ * Project A, B, C… when hidden.
+ */
+export function projectLabel(name: string, index: number, hideNames: boolean) {
+  if (name === '~') return 'Home folder';
+  return hideNames ? `Project ${String.fromCharCode(65 + index)}` : name;
+}
