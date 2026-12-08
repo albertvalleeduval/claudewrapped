@@ -16,7 +16,9 @@ const MAX_REPOS = 600;
 
 function git(cwd, args) {
   try {
-    return execFileSync('git', ['-c', 'core.fsmonitor=false', '-c', 'safe.directory=*', ...args], {
+    // Repositories come from paths seen in the logs: keep git's own ownership
+    // check (no safe.directory override) and never start helper programs.
+    return execFileSync('git', ['-c', 'core.fsmonitor=false', '-c', 'log.showSignature=false', ...args], {
       cwd,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
