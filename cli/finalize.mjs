@@ -416,8 +416,9 @@ export function finalize(partial, opts) {
       heatmap: heat,
       byHour,
       nightOwlPct: heatTotal ? Math.round((night / heatTotal) * 100) : 0,
-      peakHour: byHour.indexOf(Math.max(...byHour)),
-      peakWeekday: wdHeat.indexOf(Math.max(...wdHeat)),
+      // Null when there is no hourly data (a year known only from the stats cache).
+      peakHour: heatTotal ? byHour.indexOf(Math.max(...byHour)) : null,
+      peakWeekday: heatTotal ? wdHeat.indexOf(Math.max(...wdHeat)) : null,
     },
     projects: [...projects.values()]
       .sort((a, b) => b.ms - a.ms)

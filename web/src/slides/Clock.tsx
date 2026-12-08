@@ -59,8 +59,11 @@ function Sundial({ byHour, peak }: { byHour: number[]; peak: number }) {
   );
 }
 
+/** Shown only when there is hourly data (peakHour and peakWeekday are set). */
 export function Clock({ stats }: { stats: Stats }) {
   const a = stats.activity;
+  const peak = a.peakHour ?? 0;
+  const weekday = a.peakWeekday ?? 0;
   const heatMax = Math.max(1, ...a.heatmap.flat());
   return (
     <>
@@ -68,11 +71,11 @@ export function Clock({ stats }: { stats: Stats }) {
         Your golden hour
       </Reveal>
       <Reveal as="h2" className="headline" delay={0.3} style={{ marginTop: 'calc(var(--u) * 3)' }}>
-        You peak at <em style={{ color: 'var(--ochre)' }}>{hourLabel(a.peakHour)}</em>, mostly on {WEEKDAYS[a.peakWeekday]}s.
+        You peak at <em style={{ color: 'var(--ochre)' }}>{hourLabel(peak)}</em>, mostly on {WEEKDAYS[weekday]}s.
       </Reveal>
 
       <div style={{ width: 'calc(var(--u) * 74)', height: 'calc(var(--u) * 74)', margin: 'calc(var(--u) * 6) auto 0' }}>
-        <Sundial byHour={a.byHour} peak={a.peakHour} />
+        <Sundial byHour={a.byHour} peak={peak} />
       </div>
 
       <div style={{ flex: 1 }} />

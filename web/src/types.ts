@@ -49,9 +49,10 @@ export interface Stats {
     heatmap: number[][];
     byHour: number[];
     nightOwlPct: number;
-    peakHour: number;
+    /** Null when there is no hourly data. */
+    peakHour: number | null;
     /** 0 = Monday. */
-    peakWeekday: number;
+    peakWeekday: number | null;
   };
   projects: { name: string; hours: number; sessions: number; prompts: number }[];
   commits: {

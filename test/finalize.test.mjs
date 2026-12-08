@@ -102,3 +102,11 @@ test('with no logged session at all, hours are marked unknown instead of zero', 
   assert.equal(stats.totals.hoursKnown, false);
   assert.equal(stats.totals.activeDays, 2);
 });
+
+test('with no hourly data there is no peak hour, rather than midnight on a Monday', () => {
+  const stats = finalize(partialOf([], { caches: [cache([['2025-06-01', 1000]])] }), { year: 2025, now });
+  assert.equal(stats.activity.peakHour, null);
+  assert.equal(stats.activity.peakWeekday, null);
+  const logged = finalize(partialOf([session('s', [['2026-03-02T15', 10, HOUR, 1]])]), { year: 2026, now });
+  assert.equal(logged.activity.peakHour, 15);
+});

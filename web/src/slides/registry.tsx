@@ -26,6 +26,7 @@ export interface SlideOptions {
 export function buildSlides(stats: Stats, o: SlideOptions): SlideDef[] {
   const top = topProjects(stats)[0];
   const fav = stats.favourite;
+  const peak = stats.activity.peakHour;
   const all: (SlideDef | false)[] = [
     {
       id: 'intro',
@@ -44,13 +45,13 @@ export function buildSlides(stats: Stats, o: SlideOptions): SlideDef[] {
       label: `You spent ${Math.round(stats.totals.hours)} hours with Claude over ${stats.totals.activeDays} days. Longest streak: ${stats.totals.longestStreak.days} days.`,
       render: ({ paused }) => <Time stats={stats} paused={paused} />,
     },
-    {
+    peak != null && {
       id: 'clock',
       bg: 'var(--soot)',
       fg: 'var(--ivory)',
       dark: true,
       duration: 10000,
-      label: `You peak at ${hourLabel(stats.activity.peakHour)}. ${stats.activity.nightOwlPct} percent of your activity is after 10 pm.`,
+      label: `You peak at ${hourLabel(peak)}. ${stats.activity.nightOwlPct} percent of your activity is after 10 pm.`,
       render: () => <Clock stats={stats} />,
     },
     {
