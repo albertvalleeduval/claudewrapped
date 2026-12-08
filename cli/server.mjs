@@ -72,7 +72,8 @@ export function createServer(stats, webDir) {
     }
     const ext = path.extname(file);
     res.writeHead(200, { ...COMMON, 'content-type': MIME[ext] || 'application/octet-stream', ...(ext === '.html' && { 'content-security-policy': CSP }) });
-    fs.createReadStream(file).pipe(res);
+    // A file that vanishes mid-response ends that response, not the server.
+    fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
   });
 }
 
