@@ -21,7 +21,8 @@ export function assertPartial(p, name = 'file') {
 export function mergePartials(parts) {
   const out = emptyPartial();
   const sourceLabels = new Set();
-  const cacheKeys = new Set();
+  // One stats cache per source: a later copy of the same cache holds everything the earlier one did.
+  const caches = new Map();
   for (const p of parts) {
     for (const s of p.sources) {
       if (sourceLabels.has(s.label)) continue;
@@ -33,10 +34,8 @@ export function mergePartials(parts) {
       if (!prev || weight(s) > weight(prev)) out.sessions[id] = s;
     }
     for (const c of p.caches) {
-      const key = `${c.source}|${c.lastComputedDate}|${c.firstSessionDate}`;
-      if (cacheKeys.has(key)) continue;
-      cacheKeys.add(key);
-      out.caches.push(c);
+      const prev = caches.get(c.source);
+      if (!prev || (c.lastComputedDate || '') > (prev.lastComputedDate || '')) caches.set(c.source, c);
     }
     Object.assign(out.commits, p.commits);
     out.gitRepos += p.gitRepos || 0;
@@ -48,5 +47,6 @@ export function mergePartials(parts) {
       }
     }
   }
+  out.caches = [...caches.values()];
   return out;
 }
