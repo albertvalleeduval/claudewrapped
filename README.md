@@ -2,6 +2,8 @@
 
 Your year with Claude Code, played back as a story. `claude-yearbook` reads the logs Claude Code keeps on your machine, computes everything locally and opens a short, Wrapped-style story in your browser, with a card and carousels you can share.
 
+It covers Claude Code in the terminal, the Code tab of the Claude desktop app and the IDE extensions, which all write their sessions to `~/.claude/projects`. It does not see claude.ai chats or cloud sessions.
+
 ```sh
 npx claude-yearbook
 ```
