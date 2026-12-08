@@ -20,6 +20,18 @@ const MIME = {
 export function createServer(stats, webDir) {
   const root = path.resolve(webDir) + path.sep;
   return http.createServer((req, res) => {
+    // DNS rebinding: a website that points its own domain at 127.0.0.1 can make
+    // the browser talk to this server, but the Host header still names that
+    // domain. Only our own address is answered. No CORS headers are ever sent.
+    const port = req.socket.localPort;
+    if (req.headers.host !== `127.0.0.1:${port}` && req.headers.host !== `localhost:${port}`) {
+      res.writeHead(403).end('Forbidden');
+      return;
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { allow: 'GET, HEAD' }).end('Method not allowed');
+      return;
+    }
     let rel;
     try {
       const url = new URL(req.url || '/', 'http://localhost');

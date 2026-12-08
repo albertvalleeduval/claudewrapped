@@ -53,6 +53,20 @@ test('files outside the web folder are never served, sibling folders included', 
   assert.equal((await request('/..%2F..%2Fetc%2Fpasswd')).status, 404);
 });
 
+test('requests for another host name are refused (DNS rebinding)', async () => {
+  for (const host of ['evil.example', `evil.example:${port}`, `127.0.0.1.evil.example:${port}`, '127.0.0.1']) {
+    assert.equal((await request('/api/stats', { headers: { host } })).status, 403, host);
+  }
+  assert.equal((await request('/api/stats', { headers: { host: `localhost:${port}` } })).status, 200);
+});
+
+test('only GET and HEAD are answered, and never with CORS headers', async () => {
+  assert.equal((await request('/api/stats', { method: 'POST' })).status, 405);
+  assert.equal((await request('/api/stats', { method: 'HEAD' })).status, 200);
+  const res = await request('/api/stats', { headers: { origin: 'https://evil.example' } });
+  assert.equal(Object.keys(res.headers).filter((h) => h.startsWith('access-control-')).length, 0);
+});
+
 test('a missing browser opener does not crash the process', async () => {
   openBrowser('http://127.0.0.1:1/', ['claude-yearbook-no-such-opener', []]);
   // An unhandled 'error' event would throw as an uncaught exception here.
