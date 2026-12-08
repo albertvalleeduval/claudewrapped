@@ -3,7 +3,6 @@ import { Reveal } from '../components/Reveal';
 import type { Stats } from '../types';
 
 export function Intro({ stats, cta = 'tap to begin →' }: { stats: Stats; paused?: boolean; cta?: string }) {
-  const year = stats.year === 'all' ? 'All time' : stats.year;
   return (
     <>
       {/* Kiln arc: the mouth of the kiln, bleeding off the bottom edge. */}
@@ -22,10 +21,11 @@ export function Intro({ stats, cta = 'tap to begin →' }: { stats: Stats; pause
       <ClaudeMark entrance size="calc(var(--u) * 58)" color="var(--clay)" style={{ position: 'absolute', right: 'calc(var(--u) * -6)', bottom: 'calc(var(--u) * 42)' }} />
       <div style={{ position: 'relative', marginTop: 'calc(var(--u) * 6)' }}>
         <Reveal as="p" className="kicker" delay={0.1} style={{ color: 'var(--clay)' }}>
-          Your {year}, unwrapped
+          {stats.year === 'all' ? 'All your time with Claude, unwrapped' : `Your ${stats.year}, unwrapped`}
         </Reveal>
         <Reveal as="h1" className="headline" delay={0.3} style={{ marginTop: 'calc(var(--u) * 4)', fontSize: 'calc(var(--u) * 13)' }}>
-          A year of thinking out loud, <em>with Claude.</em>
+          {stats.year === 'all' ? 'All that thinking out loud, ' : 'A year of thinking out loud, '}
+          <em>with Claude.</em>
         </Reveal>
       </div>
       <div style={{ flex: 1 }} />

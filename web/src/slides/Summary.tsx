@@ -3,7 +3,7 @@ import { LanguageBar, YearGrid } from '../components/Charts';
 import { ClaudeMark } from '../components/ClaudeMark';
 import { Reveal } from '../components/Reveal';
 import { fmt, monthName, shortDate } from '../data';
-import { duration, timeSpent } from '../lib/format';
+import { activeDaysIn, duration, timeSpent } from '../lib/format';
 import type { Stats } from '../types';
 import { ShareSheet } from '../share/ShareSheet';
 import { NamesLink, maskedName, topProjects } from './Projects';
@@ -91,7 +91,7 @@ export function ShareCard({ stats, hideNames, format, exporting = false }: { sta
         <Tile small={square} label="Model" value={model?.label ?? '–'} tone="kiln" sub={effort && !square ? `mostly ${effort.level} effort` : undefined} />
         {story && (
           <>
-            <Tile label="Best month" value={t.bestMonth ? monthName(t.bestMonth.month) : '–'} tone="ochre" />
+            <Tile label="Best month" value={t.bestMonth ? monthName(t.bestMonth.month) : '–'} sub={t.bestMonth && stats.year === 'all' ? t.bestMonth.month.slice(0, 4) : undefined} tone="ochre" />
             <Tile label="Best day" value={t.bestDay ? shortDate(t.bestDay.date) : '–'} sub={t.bestDay && t.hoursKnown !== false ? `${duration(t.bestDay.hours).n} ${duration(t.bestDay.hours).long}` : undefined} />
           </>
         )}
@@ -100,7 +100,7 @@ export function ShareCard({ stats, hideNames, format, exporting = false }: { sta
       <div style={{ marginTop: cu(2), background: 'var(--bisque)', borderRadius: cu(3.2), padding: cu(2.6) }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: cu(3), marginBottom: cu(1.6), opacity: 0.8 }}>
           <span>Every day of {year}</span>
-          <span>{fmt(t.activeDays)} active</span>
+          <span>{fmt(activeDaysIn(stats.daily, year))} active</span>
         </div>
         <YearGrid
           year={year}

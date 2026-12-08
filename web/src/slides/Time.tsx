@@ -31,7 +31,7 @@ export function Time({ stats, paused }: { stats: Stats; paused: boolean }) {
         }}
       />
       <Reveal as="p" className="kicker" delay={0.1} style={{ marginTop: 'calc(var(--u) * 6)', position: 'relative' }}>
-        This year you spent
+        {stats.year === 'all' ? 'So far, you have spent' : 'This year you spent'}
       </Reveal>
       <div style={{ position: 'relative', marginTop: 'calc(var(--u) * 5)' }}>
         <CountUp to={total.n} className="giant" delay={0.4} />

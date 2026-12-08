@@ -79,11 +79,11 @@ export function Projects({ stats, hideNames, onToggleNames }: { stats: Stats; hi
         <Reveal delay={1.5} style={{ position: 'relative', display: 'flex', gap: 'calc(var(--u) * 3)', alignItems: 'flex-end', borderTop: '1.5px solid color-mix(in srgb, var(--soot) 25%, transparent)', paddingTop: 'calc(var(--u) * 3)' }}>
           <div style={{ flex: 1 }}>
             <p className="kicker" style={{ fontSize: 'calc(var(--u) * 3.6)', opacity: 0.75 }}>
-              Your commits this year
+              {stats.year === 'all' ? 'Your commits' : 'Your commits this year'}
             </p>
             <p style={{ margin: 'calc(var(--u) * 1) 0 0', fontFamily: 'var(--serif)', fontWeight: 600, fontSize: 'calc(var(--u) * 12.5)', lineHeight: 0.95, letterSpacing: '-0.03em' }}>{fmt(c.total)}</p>
             <p className="body" style={{ fontSize: 'calc(var(--u) * 3.7)', marginTop: 'calc(var(--u) * 1.6)' }}>
-              Busiest in {monthName(c.bestMonth.month)}, mostly on {WEEKDAYS[c.bestWeekday]}s.{' '}
+              Busiest in {monthName(c.bestMonth.month)}{stats.year === 'all' && ` ${c.bestMonth.month.slice(0, 4)}`}, mostly on {WEEKDAYS[c.bestWeekday]}s.{' '}
               {c.coAuthoredWithClaude > 0 && (
                 <span className="aside" style={{ fontSize: '1.08em' }}>
                   {Math.round((c.coAuthoredWithClaude / c.total) * 100)}% signed with Claude.
